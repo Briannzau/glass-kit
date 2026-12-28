@@ -1,0 +1,453 @@
+/* Glass Kit tokens and surfaces. Import this after `@import "tailwindcss";` in your global CSS:
+     @import "tailwindcss";
+     @import "../glass/styles/glass.css";
+   The theme engine (theme/css.ts) writes every variable below onto <html> before hydration
+   (boot.ts). These defaults are Aurora dark, for the first paint with no cache and no JS. */
+
+/* Tailwind scans the kit's own files for class names, wherever it lives (even a gitignored copy). */
+@source "..";
+
+:root {
+  color-scheme: dark;
+  --bg: #07061a;
+  --bg-rgb: 7,6,26;
+  --text: #f5f3ff;
+  --text-rgb: 245,243,255;
+  --text-muted: #9b99a8;
+  --surface-tint: 255,255,255;
+  --glass-alpha: 0.09;
+  --glass-base: #222131;
+  --glass-blur: 24px;
+  --glass-saturate: 160%;
+  --glass-border-strength: 0.6;
+  --border: rgba(255,255,255,0.14);
+  --track: rgba(255,255,255,0.1);
+  --focus-ring: #a78bfa;
+  --glow: rgba(167,139,250,0.38);
+  --gradient-primary: linear-gradient(135deg, #a78bfa, #22d3ee);
+  --accent-1: #a78bfa;
+  --accent-2: #22d3ee;
+  --accent-3: #f472b6;
+  --accent-1-rgb: 167,139,250;
+  --accent-2-rgb: 34,211,238;
+  --accent-3-rgb: 244,114,182;
+  --positive: #a3e635;
+  --negative: #f472b6;
+  --warning: #fbbf24;
+  --chart-1: #9776f9;
+  --chart-2: #42d9f0;
+  --chart-3: #f8a0ce;
+  --chart-4: #fccd55;
+  --chart-5: #9ce425;
+  --chart-6: #fcecbb;
+  --radius: 18px;
+  --gap: 20px;
+  --pad: 18px;
+  --ease: cubic-bezier(.34,1.56,.64,1);
+  --dur: .55s;
+  --font-body: var(--font-inter, var(--font-geist-sans, ui-sans-serif));
+  --font-num: var(--font-space-grotesk, var(--font-geist-sans, ui-sans-serif));
+}
+
+/* Short names the components use, pointed at theme tokens. Declared again on every element that
+   carries a theme (ThemeScope), because a custom property resolves where it's declared. */
+:root,
+[data-mode] {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --muted: var(--text-muted);
+  --surface: rgba(var(--surface-tint), var(--glass-alpha));
+  --surface-2: rgba(var(--text-rgb), 0.06);
+  --border-strong: color-mix(in srgb, var(--text) 22%, transparent);
+}
+
+:root[data-mode='light'] {
+  color-scheme: light;
+}
+
+/* Liquid glass: three layers at most.
+     1 Base: every panel (.glass, .panel). Live backdrop blur, a faint cool fill over a smoky base that is
+       a step lighter than the ground, a radial sheen from the top left, a crisp 1px top and left
+       highlight, a faint darker bottom edge, a soft inner glow and stacked depth.
+     2 Raised: the selected control inside a panel (.glass-raised), its own highlight, no second blur.
+     3 Float: menus, sheets, tooltips (.glass-sheet), more solid, the deepest shadow.
+   Every value is a variable declared on the element that carries the theme (<html> or a ThemeScope),
+   so a light preview inside a dark page gets light glass. Opacity (--glass-alpha) is See-through:
+   dark glass shows the base at twice the opacity + 10%, light glass is white at opacity + 30%. */
+[data-mode] {
+  --glass-fill: rgb(226 236 246 / 0.05);
+  --glass-solid: color-mix(in srgb, var(--glass-base) min(100%, calc(var(--glass-alpha) * 200% + 10%)), transparent);
+  --glass-dim: calc(0.78 * var(--scene-dim, 1));
+  --glass-sat: var(--glass-saturate);
+  --glass-blur-live: var(--glass-blur);
+  --glass-edge: rgba(var(--text-rgb), calc(var(--glass-border-strength) / 6));
+  --glass-edge-hi: rgb(255 255 255 / 0.26);
+  --glass-edge-lo: rgb(0 0 0 / 0.32);
+  --glass-inner: rgb(255 255 255 / 0.05);
+  --glass-sheen-a: radial-gradient(120% 70% at 18% -10%, rgb(255 255 255 / 0.14), transparent 55%);
+  --glass-sheen-b: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 38%);
+  --glass-depth: 0 1px 1px rgb(0 0 0 / 0.18), 0 8px 24px -10px rgb(0 0 0 / 0.55), 0 24px 48px -24px rgb(0 0 0 / 0.45);
+  --glass-raised: inset 0 1px 0 rgb(255 255 255 / 0.32), 0 1px 2px rgb(0 0 0 / 0.25), 0 6px 14px -6px rgb(0 0 0 / 0.45);
+  --glass-float: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 2px 4px rgb(0 0 0 / 0.2), 0 18px 40px -12px rgb(0 0 0 / 0.6), 0 40px 80px -30px rgb(0 0 0 / 0.5);
+  --glass-float-solid: color-mix(in srgb, var(--glass-base) 78%, transparent);
+  --glass-float-edge: color-mix(in srgb, var(--accent-1) 22%, rgb(255 255 255 / 0.18));
+  --glass-nested: rgb(255 255 255 / 0.04);
+  --glass-nested-edge: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  /* The shadow side of drawn pictures (widgets/examples/everyday/art.tsx). White text sits on it. */
+  --art-base: #0b0d1c;
+  --art-warm: var(--warning);
+  --glass-highlights: inset 1px 1px 0 var(--glass-edge-hi), inset 0 -1px 0 var(--glass-edge-lo), inset 0 0 28px var(--glass-inner);
+}
+/* Light glass is near-solid white on a tinted ground, with a 1px ink border and a shadow in the ink
+   color. The ground carries the color and the panel stays clean, so text reads as it does in dark. */
+[data-mode='light'] {
+  --art-base: color-mix(in oklab, var(--accent-1) 30%, #3b4d86);
+  /* Sun and lamp light. The light-mode warning color is ink-dark, so it can't glow. */
+  --art-warm: #ffc145;
+  --glass-fill: rgb(255 255 255 / min(0.97, calc(var(--glass-alpha) + 0.3)));
+  --glass-solid: transparent;
+  --glass-dim: 1;
+  --glass-sat: min(var(--glass-saturate), 120%);
+  --glass-edge-hi: rgb(255 255 255 / 0.95);
+  --glass-edge-lo: rgba(var(--text-rgb), 0.08);
+  --glass-inner: rgb(255 255 255 / 0);
+  --glass-sheen-a: radial-gradient(120% 70% at 18% -10%, rgb(255 255 255 / 0.5), transparent 55%);
+  --glass-sheen-b: linear-gradient(180deg, rgb(255 255 255 / 0.25), rgb(255 255 255 / 0) 40%);
+  --glass-depth: 0 1px 2px rgba(var(--text-rgb), 0.1), 0 8px 20px -8px rgba(var(--text-rgb), 0.2), 0 22px 44px -26px rgba(var(--text-rgb), 0.35);
+  --glass-raised: inset 0 1px 0 rgb(255 255 255 / 1), 0 1px 2px rgb(24 24 24 / 0.1), 0 6px 14px -6px rgb(24 24 24 / 0.2);
+  --glass-float: inset 0 1px 0 rgb(255 255 255 / 1), 0 2px 4px rgb(24 24 24 / 0.06), 0 18px 40px -12px rgb(24 24 24 / 0.22);
+  --glass-float-solid: rgb(255 255 255 / 0.94);
+  --glass-float-edge: color-mix(in srgb, var(--accent-1) 18%, rgb(24 24 24 / 0.08));
+  --glass-nested: rgb(255 255 255 / 0.55);
+  --glass-nested-edge: inset 0 0 0 1px rgb(24 24 24 / 0.06);
+}
+/* Specular off: no sheen and no edge light, depth only. */
+[data-specular='off'] {
+  --glass-sheen-a: linear-gradient(transparent, transparent);
+  --glass-sheen-b: linear-gradient(transparent, transparent);
+  --glass-highlights: inset 0 0 0 transparent;
+}
+/* Frosted: matte, calmer and clearly more opaque; the background only tints it. */
+[data-panel='frosted'] {
+  --glass-blur-live: 18px;
+  --glass-sat: 115%;
+  --glass-dim: 1;
+  --glass-solid: color-mix(in srgb, var(--glass-base) 86%, transparent);
+  --glass-fill: transparent;
+  --glass-sheen-a: linear-gradient(transparent, transparent);
+  --glass-sheen-b: linear-gradient(transparent, transparent);
+  --glass-highlights: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --glass-depth: 0 1px 2px rgb(0 0 0 / 0.12), 0 10px 26px -16px rgb(0 0 0 / 0.4);
+}
+/* Flat, or the background switched off (nothing to see through): solid panels, no blur. */
+:is([data-panel='flat'], [data-bg='off']) {
+  --glass-blur-live: 0px;
+  --glass-dim: 1;
+  --glass-solid: var(--glass-base);
+  --glass-fill: transparent;
+  --glass-sheen-a: linear-gradient(transparent, transparent);
+  --glass-sheen-b: linear-gradient(transparent, transparent);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
+  --color-accent-1: var(--accent-1);
+  --color-accent-2: var(--accent-2);
+  --color-accent-3: var(--accent-3);
+  --color-track: var(--track);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono, ui-monospace), ui-monospace, monospace;
+
+  --radius-sm: calc(var(--radius) * 0.33);
+  --radius-md: calc(var(--radius) * 0.5);
+  --radius-lg: calc(var(--radius) * 0.66);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.12);
+  --shadow-md: 0 4px 14px rgb(0 0 0 / 0.16);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.28);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* The Off preset (or the OS, unless overridden) stops every CSS animation and transition. */
+  [data-motion='off'] *, [data-motion='off'] *::before, [data-motion='off'] *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--accent-1) 30%, transparent);
+  }
+
+  /* iOS zooms any input under 16px on focus. */
+  @media (max-width: 767px) {
+    input, select, textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+@layer components {
+  /* Every number. The theme picks the number font; digits are tabular so columns line up. */
+  .num {
+    font-family: var(--font-num);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  /* Layer 1, the glass panel. Blurs whatever is behind it right now (live, in the same frame as a moving
+     background). Dark glass dims the blur a little so a bright crest never drops muted text under 4.5:1. */
+  .glass,
+  .panel {
+    background-color: transparent;
+    background-image: var(--glass-sheen-a), var(--glass-sheen-b), linear-gradient(var(--glass-solid), var(--glass-solid)), linear-gradient(var(--glass-fill), var(--glass-fill));
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--radius);
+    box-shadow: var(--glass-highlights), var(--glass-depth);
+    -webkit-backdrop-filter: blur(var(--glass-blur-live)) saturate(var(--glass-sat)) brightness(var(--glass-dim));
+    backdrop-filter: blur(var(--glass-blur-live)) saturate(var(--glass-sat)) brightness(var(--glass-dim));
+  }
+
+  .panel {
+    padding: var(--pad);
+  }
+
+  /* Glass inside glass (it should not happen, DESIGN.md rule 1): no second blur, no copy of the background,
+     a flat translucent tint over the parent. */
+  :is(.glass, .panel, .glass-sheet) :is(.glass, .panel) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-image: none;
+    background-color: var(--glass-nested);
+    box-shadow: var(--glass-nested-edge);
+  }
+
+  /* Layer 2: the selected control (a segmented pick, an active tab) is a raised pill with its own highlight. */
+  .glass-raised {
+    background-color: color-mix(in srgb, var(--glass-base) 62%, rgb(255 255 255 / 0.1));
+    background-image: var(--glass-sheen-a), var(--glass-sheen-b);
+    box-shadow: inset 1px 1px 0 var(--glass-edge-hi), var(--glass-raised);
+  }
+  [data-mode='light'] .glass-raised {
+    background-color: rgb(255 255 255 / 0.92);
+  }
+
+  /* Chromium only, opted in: bends the backdrop through an SVG displacement map (Refraction.tsx). */
+  [data-refraction='on'] .glass {
+    -webkit-backdrop-filter: url(#glass-refract) blur(var(--glass-blur-live)) saturate(var(--glass-sat)) brightness(var(--glass-dim));
+    backdrop-filter: url(#glass-refract) blur(var(--glass-blur-live)) saturate(var(--glass-sat)) brightness(var(--glass-dim));
+  }
+
+
+  /* Card hover: a spring lift with the accent glow. */
+  .lift {
+    transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  [data-hover-lift='on'] .lift:hover {
+    transform: translateY(-3px) scale(1.008);
+    box-shadow: var(--glass-highlights), var(--glass-depth), 0 14px 36px -12px var(--glow);
+  }
+
+  .text-gradient {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Shaped placeholders while data loads; no spinners on cards. */
+  .skeleton {
+    background: linear-gradient(90deg, var(--surface-2) 0%, rgba(var(--accent-1-rgb), 0.16) 50%, var(--surface-2) 100%);
+    background-size: 200% 100%;
+    animation: glass-shimmer 1.6s ease-in-out infinite;
+  }
+
+  /* Layer 3: sheets, menus and tooltips float over everything. Live glass too, more solid than panels,
+     with the deepest shadow and an accent-tinted edge. */
+  .glass-sheet {
+    background-color: transparent;
+    background-image: var(--glass-sheen-a), var(--glass-sheen-b), linear-gradient(var(--glass-float-solid), var(--glass-float-solid)), linear-gradient(var(--glass-fill), var(--glass-fill));
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    border-color: var(--glass-float-edge);
+    box-shadow: var(--glass-highlights), var(--glass-float);
+    -webkit-backdrop-filter: blur(max(var(--glass-blur-live), 24px)) saturate(var(--glass-sat)) brightness(var(--glass-dim));
+    backdrop-filter: blur(max(var(--glass-blur-live), 24px)) saturate(var(--glass-sat)) brightness(var(--glass-dim));
+  }
+
+  /* Progress and goal fills grow from zero when they mount. */
+  .grow-x {
+    animation: glass-grow-x calc(var(--dur) * 1.6) var(--ease) both;
+  }
+
+  .press {
+    transition: transform 0.18s var(--ease);
+  }
+  .press:active {
+    transform: scale(0.96);
+  }
+
+  .input {
+    display: block;
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 0.45);
+    background-color: rgba(var(--bg-rgb), 0.5);
+    color: var(--foreground);
+    font-size: 13px;
+  }
+
+  .btn,
+  .btn-quiet {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: calc(var(--radius) * 0.55);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn {
+    background: var(--gradient-primary);
+    color: #fff;
+    text-shadow: 0 1px 1px rgb(0 0 0 / 0.15);
+  }
+
+  .btn-quiet {
+    border: 1px solid var(--border);
+    color: var(--foreground);
+  }
+
+  .btn-quiet:hover {
+    background-color: var(--surface-2);
+  }
+
+  .btn:disabled,
+  .btn-quiet:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  /* Phones: every control is a 44px touch target. */
+  @media (max-width: 767px) {
+    .input,
+    .btn,
+    .btn-quiet {
+      height: 44px;
+    }
+    .input {
+      font-size: 16px;
+    }
+  }
+
+  /* Studio sliders: a token-colored track filled up to the thumb. */
+  .studio-range {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+  .studio-range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-1) var(--pct), var(--track) var(--pct));
+  }
+  .studio-range::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-1) var(--pct), var(--track) var(--pct));
+  }
+  .studio-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    margin-top: -7px;
+    height: 20px;
+    width: 20px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35), 0 0 0 3px rgba(var(--accent-1-rgb), 0.35);
+  }
+  .studio-range::-moz-range-thumb {
+    height: 20px;
+    width: 20px;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35), 0 0 0 3px rgba(var(--accent-1-rgb), 0.35);
+  }
+
+  @keyframes glass-shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  @keyframes glass-grow-x {
+    from { transform: scaleX(0); }
+  }
+
+  @keyframes glass-blob-drift {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(6vw, 4vh, 0) scale(1.08); }
+    100% { transform: translate3d(-4vw, 7vh, 0) scale(0.95); }
+  }
+
+  @keyframes glass-cloud {
+    to { transform: translateX(-46px); }
+  }
+
+  @keyframes glass-wiggle {
+    from { transform: rotate(-0.25deg); }
+    to { transform: rotate(0.25deg); }
+  }
+}

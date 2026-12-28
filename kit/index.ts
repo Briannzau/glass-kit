@@ -1,0 +1,57 @@
+// Glass Kit: one import for the core. The globe (cobe) and the mesh background
+// (@paper-design/shaders-react) are opt-in imports, so projects without those packages still build.
+export * from './theme'
+export { glassBootScript, glassHtmlAttrs, themeBootScript } from './boot'
+export { localStorageAdapter, memoryAdapter, type PersistFn, type StorageAdapter } from './persist'
+export { cn } from './lib/cn'
+
+export { default as ThemeProvider, ThemeScope, applyTheme, useTheme, useMotionOff, useEnter, type ThemeProviderProps } from './components/theme/ThemeProvider'
+export { default as Appearance, type AppearanceTab } from './components/theme/Appearance'
+export { default as ThemeStudio, TemplatePicker, StudioColors, StudioBackground, StudioGlass, StudioMotion, StudioLayout, type StudioTab } from './components/theme/ThemeStudio'
+export { StudioPreview, WidgetVariantGallery } from './components/theme/StudioPreview'
+export { default as Refraction, supportsRefraction } from './components/theme/Refraction'
+export { Row, Slider, Segmented, Section } from './components/theme/controls'
+
+export { default as Backdrop } from './components/background/Backdrop'
+export { registerBackground, unregisterBackground, getBackground, type BackgroundProps, type BackgroundComponent } from './components/background/registry'
+export { default as LiveBackground, type LiveBackgroundProps } from './components/background/scenes/LiveBackground'
+export { registerBuiltinBackgrounds, StaticGlows, Blobs, Glyph, Dots, Plain } from './components/background/builtins'
+
+export { default as Num } from './components/motion/Num'
+export { default as Spotlight } from './components/motion/Spotlight'
+
+export { default as Button } from './components/ui/Button'
+export { default as Badge } from './components/ui/Badge'
+export { Card, CardHeader, CardTitle, CardContent } from './components/ui/Card'
+export { default as Progress } from './components/ui/Progress'
+export { Sheet, SheetContent, SheetTitle } from './components/ui/Sheet'
+export { default as Skeleton } from './components/ui/Skeleton'
+export { default as Spinner } from './components/ui/Spinner'
+export { default as Switch } from './components/ui/Switch'
+export { Tabs, TabsList, TabsTrigger, TabsContent } from './components/ui/Tabs'
+export { Tooltip } from './components/ui/Tooltip'
+export { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel } from './components/ui/DropdownMenu'
+export { Table, Th, Td } from './components/ui/Table'
+export * as Icons from './components/icons'
+
+export * from './widgets/layout'
+export * from './widgets/registry'
+export { WidgetDataProvider, useWidgetData, WidgetRegistryProvider, useWidgetRegistry } from './widgets/context'
+export { default as WidgetCard, WidgetMenu, Empty, WidgetSkeleton } from './widgets/WidgetCard'
+export { WidgetView } from './widgets/WidgetView'
+export { default as WidgetGrid, type WidgetGridProps } from './widgets/WidgetGrid'
+export { default as AddTileSheet } from './widgets/AddTileSheet'
+export * from './widgets/charts/Charts'
+export * from './widgets/examples'
+export type { KpiData } from './widgets/examples/Kpi'
+export type { ChartData } from './widgets/examples/Chart'
+export type { ListData, ListItem } from './widgets/examples/List'
+export type { ProgressData, ProgressItem } from './widgets/examples/Progress'
+export type { CalendarData, CalendarEvent } from './widgets/examples/Calendar'
+export type { FeedData, FeedItem, FeedStatus } from './widgets/examples/Feed'
+
+export { default as Logo, Mark } from './brand/Logo'
+export { default as Monogram, GK, type MonogramProps } from './brand/Monogram'
+
+// Viz layer: chart set, widget data contracts, page patterns (DASHBOARDS.md, APPLY.md).
+export * as Viz from './viz'

@@ -1,0 +1,10 @@
+node_modules
+.next
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+/demo/src/glass
+.env*
+!.env.example
+test-results

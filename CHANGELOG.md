@@ -1,0 +1,30 @@
+# Changelog
+
+## 0.2.0 (2026-12-28)
+
+**New**
+
+- **Flowing waves**, a ninth 3D background, and the new default for Aurora.
+- **One command to install:** `glass-kit init` copies the kit, installs packages and wires up Next or Vite. `glass-kit update` brings in newer files and keeps the ones you edited.
+- **Backgrounds on their own:** `LiveBackground` needs nothing but React. `glass-kit add backgrounds` copies only that part.
+- **A glass logo:** two letters in your theme's colors (`Monogram`, and `letters` or `src` on `Logo`).
+- `ThemeProvider` takes `defaultTheme`, the look people see until they pick their own.
+- A Components page in the demo, with the code for each example.
+- Every page and background is checked in Chrome, Firefox and WebKit (Safari's engine).
+
+**Fixed**
+
+- `WidgetGrid`'s `registry` prop didn't reach its tiles, so widgets registered only there never showed.
+- Installing without the globe widget failed to compile.
+- Chart colors were too close for color-blind readers. Every theme now passes in light and dark.
+- A theme set as the app starts, from a link for example, was overwritten by the saved one.
+
+**Changed**
+
+- The globe and the mesh background are now added with `--with-globe` and `--with-mesh`. They used to be included unless you opted out.
+- Default chart colors shift slightly, because of the fix above.
+- The `GlobeData` and `GlobePlace` types moved to `widgets/examples/shared`.
+
+## 0.1.0 (2026-11-15 to 2026-12-24)
+
+The first versions: themes, glass, the widget grid, charts, eight 3D backgrounds and the Appearance page.

@@ -1,0 +1,7 @@
+name: Idea
+description: A background, theme, widget or anything else you'd like
+labels: [idea]
+body:
+  - type: textarea
+    attributes: { label: What would you like, description: What are you building, and what would this make possible? }
+    validations: { required: true }

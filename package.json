@@ -1,0 +1,41 @@
+{
+  "name": "glass-kit",
+  "private": true,
+  "license": "MIT",
+  "version": "0.2.0",
+  "description": "A glass design language as a drop-in kit: tokens, themes, backgrounds, widget grid, motion.",
+  "workspaces": [
+    "demo"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "npm run lint --workspace demo",
+    "typecheck": "npm run typecheck --workspace demo",
+    "build": "npm run build --workspace demo",
+    "dev": "npm run dev --workspace demo",
+    "check": "npm test && npm run lint && npm run build",
+    "screenshots": "node scripts/screenshots.mjs",
+    "test:install": "node scripts/test-install.mjs",
+    "test:browsers": "node scripts/test-browsers.mjs",
+    "brand": "node scripts/brand.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "vitest": "^5.1.2"
+  },
+  "bin": {
+    "glass-kit": "bin/glass-kit.mjs"
+  },
+  "files": [
+    "bin",
+    "kit",
+    "DESIGN.md",
+    "DASHBOARDS.md",
+    "INSTALL.md",
+    "APPLY.md"
+  ],
+  "engines": {
+    "node": ">=20.12"
+  }
+}

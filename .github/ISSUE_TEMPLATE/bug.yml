@@ -1,0 +1,12 @@
+name: Something is broken
+description: A bug in the kit, the installer or the demo
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened, description: What you did, what you expected and what you got. A screenshot helps. }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Your setup, placeholder: "Next 16, Chrome on Windows, Glass Kit 0.2.0" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Theme and background, placeholder: "Aurora dark, Flowing waves" }
