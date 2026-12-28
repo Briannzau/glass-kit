@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+**Improved**
+
+- **Rebalanced monogram:** both letters of a `Monogram` now share the same visual weight. Custom pairs fit best with the first letter inside x 1-36 and the second inside x 31-63.
+
+**Fixed**
+
+- `npm run brand` builds the logo files on a fresh clone.
+
 ## 0.2.0 (2026-12-28)
 
 **New**

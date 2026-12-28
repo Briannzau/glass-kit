@@ -29,5 +29,6 @@ For coding agents working on this repo. People: start with [CONTRIBUTING.md](CON
 
 - Run `npm test`, `npm run lint` and `npm run build`. If you touched the installer or a package, run `npm run test:install`.
 - For a visual change, run `npm run screenshots` with the built demo running, and commit the images that changed.
+- Write commit titles, pull request titles, changelog lines and code comments the way a polished product would: name the improvement and the part it touches. "Rebalance the monogram and logo assets", not a play-by-play of the edit. Skip throwaway or chatty wording.
 - Add a line to CHANGELOG.md if people using the kit would notice.
 - Don't merge or release unless the person you work for asked for it.

@@ -4,8 +4,8 @@ import { useId, type ReactNode } from 'react'
 // so it also works in icons, emails and anything rendered on a server.
 //
 // Letters are centerlines on a 64 grid, drawn 11 units thick. G and K ship with the kit; pass your
-// own pair of paths as `letters` (keep the first inside x 1-43 and the second inside x 38-63).
-export const GK = ['M34.6 21.6A16 16 0 1 0 37.4 34.5H25.5', 'M43.6 16V48M57.8 16L44.4 32L57.8 48'] as const
+// own pair of paths as `letters` (keep the first inside x 1-36 and the second inside x 31-63, so they read as the same size).
+export const GK = ['M27 21.2A12 16 0 1 0 30 34H21.6', 'M37 16V48M57.4 16L38 34M45 27.6L57.4 48'] as const
 
 const THICK = 11
 const AREA = { x: -4, y: 0, width: 72, height: 64 }
@@ -24,7 +24,7 @@ export interface MonogramProps {
 
 export default function Monogram({ size = 28, letters = GK, colors = ['var(--accent-1)', 'var(--accent-2)', 'var(--accent-3)'], flat = false, label = 'Logo', className, children }: MonogramProps) {
   const id = useId().replace(/[^\w-]/g, '')
-  const sweeps = [[colors[0], colors[1], 4, 42], [colors[1], colors[2], 38, 62]] as const
+  const sweeps = [[colors[0], colors[1], 2, 36], [colors[1], colors[2], 32, 62]] as const
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" strokeLinecap="round" strokeLinejoin="round" overflow="visible" className={className} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
       {!flat && (
