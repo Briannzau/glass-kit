@@ -21,6 +21,7 @@
     "brand": "node scripts/brand.mjs"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "playwright-core": "^1.66.1",
     "vitest": "^5.1.2"
   },

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The K in the GK logo is now as big as the G. Letters you pass to `Monogram` should keep the first inside x 1-36 and the second inside x 31-63.
+- `npm run brand` runs again after a fresh install.
+
 ## 0.2.0 (2026-12-28)
 
 **New**

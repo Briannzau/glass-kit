@@ -25,7 +25,7 @@ export function Mark({ size = 28, animated = false, pulseKey, label = 'Logo', le
     // Noir draws the mark flat in its one accent.
     <Monogram size={size} letters={letters} label={label} flat={theme.templateId === 'noir'} className={cn('shrink-0', className)}>
       {animated && !off && (
-        <motion.circle key={`${pulseKey ?? 'mount'}-${pulses}`} cx="21" cy="32" stroke="var(--accent-1)" strokeWidth="2" initial={{ r: 18, opacity: 0.8 }} animate={{ r: 38, opacity: 0 }} transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }} />
+        <motion.circle key={`${pulseKey ?? 'mount'}-${pulses}`} cx="18" cy="32" stroke="var(--accent-1)" strokeWidth="2" initial={{ r: 18, opacity: 0.8 }} animate={{ r: 38, opacity: 0 }} transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }} />
       )}
     </Monogram>
   )
