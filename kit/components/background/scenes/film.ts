@@ -60,11 +60,9 @@ void main() {
   light *= smoothstep(0.0, 1.0, uReveal * 2.6 - length(p) * 0.6);
   vec3 c;
   if (uLight > 0.5) {
-    // On paper light turns into a wash of color, like watercolor: it tints the page and never whitens it.
-    float most = max(max(light.r, light.g), max(light.b, 1e-4));
-    vec3 ink = screen(light / most);
-    float wash = 1.0 - exp(-most * 0.8);
-    c = screen(uBg) * mix(vec3(1.0), ink, 0.62 * wash);
+    // Daylight: shadows are the deep ground, never black, and light climbs out of them in full color.
+    light *= 1.0 - 0.3 * smoothstep(0.7, 1.5, length(vUv * 2.0 - 1.0));
+    c = screen(uBg * 0.34 + (1.0 - uBg * 0.34) * (1.0 - exp(-light * 1.7)));
   } else {
     light *= 1.0 - 0.28 * smoothstep(0.55, 1.5, length(vUv * 2.0 - 1.0));
     // A soft toe keeps the shadows black, the shoulder rolls highlights off.

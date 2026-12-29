@@ -4,6 +4,8 @@
 
 **Improved**
 
+- **Immersive light mode:** every light theme now sets its white glass over a deep, saturated ground, and the 3D scenes glow with true shadows and bright highlights. New CSS variables: `--ground` and `--glow-1-rgb` to `--glow-3-rgb`. `LiveBackground` with `light` gets the same treatment.
+- Mono and Paper have retuned light colors: neutral silver, and warm terracotta.
 - **Rebalanced monogram:** both letters of a `Monogram` now share the same visual weight. Custom pairs fit best with the first letter inside x 1-36 and the second inside x 31-63.
 
 **Fixed**

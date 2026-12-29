@@ -11,6 +11,11 @@
   color-scheme: dark;
   --bg: #07061a;
   --bg-rgb: 7,6,26;
+  --ground: #07061a;
+  --ground-rgb: 7,6,26;
+  --glow-1-rgb: 167,139,250;
+  --glow-2-rgb: 34,211,238;
+  --glow-3-rgb: 244,114,182;
   --text: #f5f3ff;
   --text-rgb: 245,243,255;
   --text-muted: #9b99a8;
@@ -73,7 +78,7 @@
      3 Float: menus, sheets, tooltips (.glass-sheet), more solid, the deepest shadow.
    Every value is a variable declared on the element that carries the theme (<html> or a ThemeScope),
    so a light preview inside a dark page gets light glass. Opacity (--glass-alpha) is See-through:
-   dark glass shows the base at twice the opacity + 10%, light glass is white at opacity + 30%. */
+   dark glass shows the base at twice the opacity + 10%, light glass is white at opacity + 35%. */
 [data-mode] {
   --glass-fill: rgb(226 236 246 / 0.05);
   --glass-solid: color-mix(in srgb, var(--glass-base) min(100%, calc(var(--glass-alpha) * 200% + 10%)), transparent);
@@ -104,7 +109,7 @@
   --art-base: color-mix(in oklab, var(--accent-1) 30%, #3b4d86);
   /* Sun and lamp light. The light-mode warning color is ink-dark, so it can't glow. */
   --art-warm: #ffc145;
-  --glass-fill: rgb(255 255 255 / min(0.97, calc(var(--glass-alpha) + 0.3)));
+  --glass-fill: rgb(255 255 255 / min(0.97, calc(var(--glass-alpha) + 0.35)));
   --glass-solid: transparent;
   --glass-dim: 1;
   --glass-sat: min(var(--glass-saturate), 120%);

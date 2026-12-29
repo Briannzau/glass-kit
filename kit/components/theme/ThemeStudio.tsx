@@ -6,6 +6,7 @@ import Switch from '../ui/Switch'
 import { supportsRefraction } from './Refraction'
 import { useTheme } from './ThemeProvider'
 import { Row, Section, Segmented, Slider } from './controls'
+import { templatePaint } from '../../theme/ground'
 import { isHex } from '../../theme/color'
 import { checkContrast, glassSurface, nudgeForContrast, BODY_MIN, LARGE_MIN } from '../../theme/contrast'
 import { FONT_LABELS } from '../../theme/css'
@@ -29,6 +30,7 @@ const hexToTriplet = (hex: string) => {
 }
 
 function TemplateCard({ template, active, onPick }: { template: Template; active: boolean; onPick: () => void }) {
+  const { ground, accents, label } = templatePaint(template)
   return (
     <button
       type="button"
@@ -36,12 +38,12 @@ function TemplateCard({ template, active, onPick }: { template: Template; active
       aria-pressed={active}
       aria-label={`${template.name} ${template.mode}`}
       className={cn('press group relative flex h-20 cursor-pointer flex-col justify-between overflow-hidden rounded-[calc(var(--radius)*0.6)] p-2 text-left ring-offset-2 ring-offset-[var(--bg)]', active ? 'ring-2 ring-[var(--focus-ring)]' : 'ring-1 ring-[var(--border)] hover:ring-[var(--text-muted)]')}
-      style={{ background: template.background, color: template.text }}
+      style={{ background: ground, color: label }}
     >
-      <span aria-hidden className="absolute -top-4 -right-4 h-14 w-14 rounded-full blur-xl" style={{ background: template.accentPrimary, opacity: 0.6 }} />
-      <span aria-hidden className="absolute -bottom-5 left-4 h-12 w-12 rounded-full blur-xl" style={{ background: template.accentSecondary, opacity: 0.5 }} />
+      <span aria-hidden className="absolute -top-4 -right-4 h-14 w-14 rounded-full blur-xl" style={{ background: accents[0], opacity: 0.6 }} />
+      <span aria-hidden className="absolute -bottom-5 left-4 h-12 w-12 rounded-full blur-xl" style={{ background: accents[1], opacity: template.mode === 'light' ? 0.25 : 0.5 }} />
       <span className="relative flex gap-1">
-        {[template.accentPrimary, template.accentSecondary, template.accentTertiary].map((c) => <span key={c} className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />)}
+        {accents.map((c) => <span key={c} className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />)}
       </span>
       <span className="relative text-[11px] font-semibold capitalize">{template.mode}</span>
       {active && <Check className="absolute top-2 right-2 h-3.5 w-3.5" />}

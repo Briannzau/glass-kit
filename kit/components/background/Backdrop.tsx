@@ -24,8 +24,10 @@ export default function Backdrop({ fixed = true, className = '' }: { fixed?: boo
   const motionOff = theme.motion.preset === 'off' || (reducedMotion && !theme.motion.overrideReducedMotion)
   const Component = getBackground(theme.motion.background) ?? StaticGlows
   const opacity = levelOpacity(theme)
+  // Plain and Off are the page color itself; everything else is painted on the ground.
+  const painted = opacity > 0 && theme.motion.background !== 'plain'
   return (
-    <div aria-hidden data-background={theme.motion.background} className={`pointer-events-none ${fixed ? 'fixed' : 'absolute'} inset-0 z-0 overflow-hidden bg-background ${className}`}>
+    <div aria-hidden data-background={theme.motion.background} className={`pointer-events-none ${fixed ? 'fixed' : 'absolute'} inset-0 z-0 overflow-hidden ${painted ? 'bg-[var(--ground)]' : 'bg-background'} ${className}`}>
       {/* Registry components are module-level and stable, so creating the element by id is safe. */}
       {opacity > 0 && (
         <div className="absolute inset-0 transition-opacity duration-500" style={{ opacity: opacity }}>
@@ -34,7 +36,7 @@ export default function Backdrop({ fixed = true, className = '' }: { fixed?: boo
       )}
       {/* Quiet backgrounds get a light wash in the middle, where the numbers are. Scenes run edge to
           edge untouched: every piece of text sits on glass, titles included. */}
-      {!isScene(theme.motion.background) && <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_55%_45%,rgba(var(--bg-rgb),0.25),transparent_75%)]" />}
+      {painted && !isScene(theme.motion.background) && <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_55%_45%,rgba(var(--ground-rgb),0.25),transparent_75%)]" />}
     </div>
   )
 }

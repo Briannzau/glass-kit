@@ -5,6 +5,8 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { builtinBackgroundMeta, glyphOpacity, sceneGuard, SCENE_KINDS } from '../../theme/background'
+import { mix } from '../../theme/color'
+import { backdropPaint } from '../../theme/ground'
 import type { SceneBackground } from '../../theme/types'
 import { registerBackground, type BackgroundProps } from './registry'
 
@@ -15,7 +17,7 @@ const SceneCanvas = lazy(() => import('./scenes/SceneCanvas'))
 // Soft accent glows. Also the fallback when a theme names a background that isn't registered.
 export function StaticGlows() {
   return (
-    <div className="absolute inset-0 bg-[radial-gradient(40%_45%_at_12%_18%,rgba(var(--accent-1-rgb),0.2),transparent),radial-gradient(38%_42%_at_88%_82%,rgba(var(--accent-2-rgb),0.15),transparent),radial-gradient(30%_35%_at_70%_10%,rgba(var(--accent-3-rgb),0.1),transparent)]" />
+    <div className="absolute inset-0 bg-[radial-gradient(40%_45%_at_12%_18%,rgba(var(--glow-1-rgb),0.2),transparent),radial-gradient(38%_42%_at_88%_82%,rgba(var(--glow-2-rgb),0.15),transparent),radial-gradient(30%_35%_at_70%_10%,rgba(var(--glow-3-rgb),0.1),transparent)] [[data-mode=light]_&]:bg-[radial-gradient(60%_70%_at_8%_12%,rgba(var(--glow-1-rgb),0.75),transparent),radial-gradient(60%_70%_at_92%_90%,rgba(var(--glow-2-rgb),0.65),transparent),radial-gradient(45%_55%_at_75%_5%,rgba(var(--glow-3-rgb),0.5),transparent)]" />
   )
 }
 
@@ -40,16 +42,16 @@ export function Blobs({ follow, still }: BackgroundProps) {
     return () => window.removeEventListener('pointermove', onMove)
   }, [follow, x, y])
 
-  const blob = 'absolute rounded-full blur-[80px] will-change-transform'
+  const blob = 'absolute rounded-full blur-[80px] will-change-transform [[data-mode=light]_&]:blur-[120px]'
   const drift = still ? '' : 'animate-[glass-blob-drift_22s_ease-in-out_infinite_alternate]'
   return (
     <>
       <motion.div style={{ x: ax, y: ay }} className="absolute inset-0">
-        <div className={`${blob} ${drift} -top-[10%] -left-[8%] h-[55vmax] w-[55vmax] bg-[rgba(var(--accent-1-rgb),0.34)] [[data-mode=light]_&]:bg-[rgba(var(--accent-1-rgb),0.22)]`} />
+        <div className={`${blob} ${drift} -top-[10%] -left-[8%] h-[55vmax] w-[55vmax] bg-[rgba(var(--glow-1-rgb),0.34)] [[data-mode=light]_&]:bg-[rgba(var(--glow-1-rgb),0.7)]`} />
       </motion.div>
       <motion.div style={{ x: bx, y: by }} className="absolute inset-0">
-        <div className={`${blob} ${drift} [animation-delay:-8s] -right-[10%] -bottom-[15%] h-[50vmax] w-[50vmax] bg-[rgba(var(--accent-2-rgb),0.26)] [[data-mode=light]_&]:bg-[rgba(var(--accent-2-rgb),0.18)]`} />
-        <div className={`${blob} ${drift} [animation-delay:-15s] top-[5%] right-[20%] h-[32vmax] w-[32vmax] bg-[rgba(var(--accent-3-rgb),0.2)] [[data-mode=light]_&]:bg-[rgba(var(--accent-3-rgb),0.14)]`} />
+        <div className={`${blob} ${drift} [animation-delay:-8s] -right-[10%] -bottom-[15%] h-[50vmax] w-[50vmax] bg-[rgba(var(--glow-2-rgb),0.26)] [[data-mode=light]_&]:bg-[rgba(var(--glow-2-rgb),0.6)]`} />
+        <div className={`${blob} ${drift} [animation-delay:-15s] top-[5%] right-[20%] h-[32vmax] w-[32vmax] bg-[rgba(var(--glow-3-rgb),0.2)] [[data-mode=light]_&]:bg-[rgba(var(--glow-3-rgb),0.5)]`} />
       </motion.div>
     </>
   )
@@ -57,13 +59,14 @@ export function Blobs({ follow, still }: BackgroundProps) {
 
 // A field of characters in the accents, with waves and a cursor trail. Pauses off-screen and in hidden tabs.
 export function Glyph({ theme, still, follow }: BackgroundProps) {
-  const t = theme.tokens
+  // On a light theme's deep ground, thin characters need a paler ink than the glow behind them.
+  const [base, crest, trail] = backdropPaint(theme).accents.map((c) => (theme.mode === 'light' ? mix(c, '#ffffff', 0.4) : c))
   return (
     <>
       <StaticGlows />
       <Suspense fallback={null}>
         {/* Opacity per mode, stepped down by the contrast guard (theme/background.ts). */}
-        <GlyphField still={still} follow={follow} baseColor={t.accentPrimary} crestColor={t.accentSecondary} trailColor={t.accentTertiary} className="absolute inset-0" style={{ opacity: glyphOpacity(theme) }} />
+        <GlyphField still={still} follow={follow} baseColor={base} crestColor={crest} trailColor={trail} className="absolute inset-0" style={{ opacity: glyphOpacity(theme) }} />
       </Suspense>
     </>
   )
@@ -92,8 +95,8 @@ export function Dots({ follow }: BackgroundProps) {
   return (
     <>
       <StaticGlows />
-      <div className={`${grid} bg-[radial-gradient(circle,rgba(var(--accent-1-rgb),0.28)_1px,transparent_1.6px)] [[data-mode=light]_&]:bg-[radial-gradient(circle,rgba(var(--accent-1-rgb),0.32)_1px,transparent_1.6px)]`} />
-      {follow && <motion.div className={`${grid} bg-[radial-gradient(circle,rgba(var(--accent-2-rgb),0.9)_1.3px,transparent_2px)]`} style={{ WebkitMaskImage: mask, maskImage: mask }} />}
+      <div className={`${grid} bg-[radial-gradient(circle,rgba(var(--glow-1-rgb),0.28)_1px,transparent_1.6px)] [[data-mode=light]_&]:bg-[radial-gradient(circle,rgba(255,255,255,0.5)_1px,transparent_1.6px)]`} />
+      {follow && <motion.div className={`${grid} bg-[radial-gradient(circle,rgba(var(--glow-2-rgb),0.9)_1.3px,transparent_2px)]`} style={{ WebkitMaskImage: mask, maskImage: mask }} />}
     </>
   )
 }

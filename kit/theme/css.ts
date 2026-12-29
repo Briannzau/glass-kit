@@ -1,5 +1,6 @@
 import { sceneGuard } from './background'
 import { mix, triplet } from './color'
+import { backdropPaint } from './ground'
 import type { FontId, MotionPreset, Theme } from './types'
 
 // Each font is a CSS variable the app defines (next/font or @font-face). Unloaded fonts fall back to the system stack.
@@ -33,9 +34,15 @@ export function themeToVars(theme: Theme, reducedMotion = false): Record<string,
   const preset = reducedMotion && !motion.overrideReducedMotion ? 'off' : motion.preset
   const body = FONT_VARS[layout.font]
   const num = layout.numberFont === 'mono' ? 'var(--font-geist-mono, ui-monospace)' : layout.numberFont === 'display' ? FONT_VARS['space-grotesk'] : body
+  const paint = backdropPaint(theme)
   const vars: Record<string, string> = {
     '--bg': t.background,
     '--bg-rgb': triplet(t.background),
+    '--ground': paint.ground,
+    '--ground-rgb': triplet(paint.ground),
+    '--glow-1-rgb': triplet(paint.accents[0]),
+    '--glow-2-rgb': triplet(paint.accents[1]),
+    '--glow-3-rgb': triplet(paint.accents[2]),
     '--text': t.text,
     '--text-rgb': triplet(t.text),
     '--text-muted': t.textMuted,

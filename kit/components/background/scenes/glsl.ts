@@ -50,8 +50,8 @@ float ripple(vec2 p) {
   float d = length(p - uPulse.xy * span()) - uPulse.z * 1.5;
   return exp(-d * d * 22.0) * exp(-uPulse.z * 1.9);
 }
-// One accent at an energy. Past 1 it heats toward white (dark themes only: on a light one white is nothing).
-vec3 hot(vec3 c, float e) { return c * e + (1.0 - uLight) * vec3(0.045, 0.042, 0.05) * e * e * e; }
+// One accent at an energy. Past 1 it heats toward white.
+vec3 hot(vec3 c, float e) { return c * e + vec3(0.045, 0.042, 0.05) * e * e * e; }
 `
 
 // Covers the frame with one triangle.
