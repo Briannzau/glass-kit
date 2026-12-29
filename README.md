@@ -3,7 +3,7 @@
 <p align="center">Liquid glass panels, live 3D backgrounds and dashboards people can rearrange.<br>For React and Tailwind. You own the code.</p>
 <p align="center"><a href="https://glass-kit-demo.vercel.app"><b>Live demo</b></a> · <a href="https://glass-kit-demo.vercel.app/components">Components</a> · <a href="INSTALL.md">Install</a> · <a href="DESIGN.md">Design guide</a></p>
 
-![Five themes in turn, each with its live background and then a dashboard on glass in front of it](docs/screenshots/preview.webp)
+![The dashboard on glass over live 3D backgrounds, switching from dark to light and through five themes](docs/screenshots/preview.webp)
 
 ## Start
 
