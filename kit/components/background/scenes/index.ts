@@ -1,4 +1,5 @@
 import { parseHex } from '../../../theme/color'
+import { paintFor } from '../../../theme/ground'
 import type { SceneBackground, Theme } from '../../../theme/types'
 import { aurora } from './aurora'
 import { fluted } from './fluted'
@@ -18,7 +19,11 @@ const unit = (hex: string): Rgb => {
   return [r / 255, g / 255, b / 255]
 }
 
-export const stageColors = (background: string, [a, b, c]: readonly [string, string, string], light: boolean): StageColors => ({ background: unit(background), accents: [unit(a), unit(b), unit(c)], light })
+export function stageColors(background: string, accents: readonly [string, string, string], light: boolean): StageColors {
+  const paint = paintFor(background, accents, light)
+  const [a, b, c] = paint.accents
+  return { background: unit(paint.ground), accents: [unit(a), unit(b), unit(c)], light }
+}
 
 export const sceneColors = ({ tokens, mode }: Pick<Theme, 'tokens' | 'mode'>) =>
   stageColors(tokens.background, [tokens.accentPrimary, tokens.accentSecondary, tokens.accentTertiary], mode === 'light')

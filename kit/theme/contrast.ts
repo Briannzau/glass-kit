@@ -1,4 +1,5 @@
 import { blendOver, contrast, lightness, mix, parseHex, withLightness, type Rgb } from './color'
+import { deepGround } from './ground'
 import type { Theme } from './types'
 
 export const BODY_MIN = 4.5
@@ -18,13 +19,13 @@ export type ContrastToken = 'text' | 'textMuted' | 'positive' | 'negative' | 'wa
 export const SEMANTIC_TOKENS = ['positive', 'negative', 'warning'] as const
 
 // Text sits on glass. Mirrors styles/glass.css: dark glass is the smoky base at twice the opacity + 10% under a faint cool fill;
-// light glass is white at opacity + 30% (at most 97%). Measured over the bare ground (the backdrop's brightness
+// light glass is white at opacity + 35% (at most 97%). Measured over the bare ground (the backdrop's brightness
 // filter only darkens what is behind dark glass, which helps light text).
-const lightFill = (opacity: number) => Math.min(0.97, opacity + 0.3)
+const lightFill = (opacity: number) => Math.min(0.97, opacity + 0.35)
 
 export function glassOver(background: string, opacity: number, mode: Theme['mode']): Rgb {
+  if (mode === 'light') return blendOver([255, 255, 255], lightFill(opacity), parseHex(deepGround(background)))
   const ground = parseHex(background)
-  if (mode === 'light') return blendOver([255, 255, 255], lightFill(opacity), ground)
   const base = parseHex(mix(background, '#ffffff', 0.86))
   return blendOver([226, 236, 246], 0.05, blendOver(base, Math.min(1, opacity * 2 + 0.1), ground))
 }

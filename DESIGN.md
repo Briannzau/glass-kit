@@ -11,7 +11,7 @@ Screenshots: [`docs/screenshots/`](docs/screenshots/). Live reference: the [demo
 1. **Three glass layers at most.** A page has a background, then one layer of glass panels (`.glass`), then content. Never glass on glass: anything inside a panel (stat chips, list rows, tracks) uses the flat `surface-2` fill (`rgba(text, 0.06)`); if a `.glass` does land inside another it renders as a flat tint with no second blur. The selected control inside a panel is the raised layer (`.glass-raised`). Sheets, menus and tooltips float above everything as the third layer (`.glass-sheet`).
 2. **Content over chrome.** Panels have no heavy borders, no drop shadows at rest, no icons for decoration. A header is a 13px semibold title, an optional muted action, and a "…" menu. Everything else is the content.
 3. **Numbers first.** The number is the largest thing in a panel. It uses the number font (`.num`: tabular, slightly tight). The label sits above it in muted text, one detail line sits below it in a semantic color.
-4. **Calm center over a lively background.** Backgrounds can move (blobs drift, glyphs wave, a mesh flows), but a light radial wash of the ground color (`rgba(bg, 0.25)` ellipse at 55% 45%) sits on top of the simple ones, so the middle of the page, where the numbers are, stays quiet. Glass frost and the contrast guard do the rest.
+4. **Calm center over a lively background.** Backgrounds can move (blobs drift, glyphs wave, a mesh flows), but a light radial wash of the ground color (`rgba(ground, 0.25)` ellipse at 55% 45%) sits on top of the simple ones, so the middle of the page, where the numbers are, stays quiet. Glass frost and the contrast guard do the rest.
 
 ---
 
@@ -59,7 +59,7 @@ Edges: a 1px border in ink at `borderStrength / 6` (0.1 by default), a crisp 1px
 
 | Setting | CSS var | Range | Default (dark / light) | Controls |
 |---|---|---|---|---|
-| opacity | `--glass-alpha` | 0 – 0.9 | 0.09 / 0.58 (per template) | See-through. Dark: base at twice the opacity + 10%, so 28% by default. Light: white at opacity + 30% (max 97%) |
+| opacity | `--glass-alpha` | 0 – 0.9 | 0.09 / 0.58 (per template) | See-through. Dark: base at twice the opacity + 10%, so 28% by default. Light: white at opacity + 35% (max 97%) |
 | blur | `--glass-blur` | 0 – 48px | 24px | `backdrop-filter: blur()` |
 | saturate | `--glass-saturate` | 100 – 240% | 160% / 140% | `backdrop-filter: saturate()` (light caps at 140%) |
 | borderStrength | `--glass-border-strength` | 0 – 1 | 0.6 | Border = ink at strength ÷ 6 |
@@ -116,11 +116,11 @@ positive / negative / warning ─ semantic text, states, chart[3] (warning), cha
 
 ## 4. Contrast guard
 
-**Light mode** puts the color in the ground and keeps the panels clean: grounds are a clear tint (about 90% lightness), panels are near-solid white with an ink border and an ink shadow, muted text is 72% ink, and accents hold 3:1 on white. Scenes tint the page like watercolor (they only darken the ground, never whiten it).
+**Light mode** is clean white panels over a deep, saturated ground. A template's `background` stays pale, because it is the page color for Plain, Off and the parts inside panels. Every painted background starts from `--ground` instead: the same hue at full strength, solved to one luminance (0.13) so a blue ground and a green one look equally deep (`theme/ground.ts`). Accents are ink-dark in light mode so they read on white; backgrounds use brighter versions of them (`--glow-1/2/3-rgb`). Panels are near-solid white, muted text is 72% ink, and accents hold 3:1 on white.
 
 **No text on the bare background.** Titles, section labels, captions and toolbars all get a panel.
 
-Text sits on glass, so contrast is measured against the glass surface (`glassOver` in `theme/contrast.ts`, the same formula as the CSS): dark, the smoky base at twice the opacity + 10% and the cool fill over the ground; light, white at opacity + 30% over the ground.
+Text sits on glass, so contrast is measured against the glass surface (`glassOver` in `theme/contrast.ts`, the same formula as the CSS): dark, the smoky base at twice the opacity + 10% and the cool fill over the ground; light, white at opacity + 35% over the ground.
 
 | What | Minimum | Why |
 |---|---|---|
@@ -131,7 +131,7 @@ Text sits on glass, so contrast is measured against the glass surface (`glassOve
 - Templates are built to pass: semantic colors are walked in lightness (2.5% steps, away from the surface) until they pass before the theme is created.
 - The Studio never blocks a change. When a token fails it shows the ratio and a **Fix** button that walks that token until it passes.
 - Old saved themes carrying a template's raw (pre-fix) semantic colors are upgraded on load; the user's own picks are kept.
-- **Glyph opacity** has its own guard: the field paints at up to 0.9 (dark) / 0.7 (light) and steps down by 0.05 until body text on glass passes 4.5:1 and large text on the bare ground passes 3:1, assuming the brightest accent ink under it. Floor 0.5 / 0.35.
+- **Glyph opacity** has its own guard: the field paints at up to 0.9 (dark) / 0.85 (light) and steps down by 0.05 until body text on glass passes 4.5:1, assuming the strongest accent ink under it (dark also holds large text on the bare ground to 3:1). Floor 0.5 / 0.35.
 
 ---
 
@@ -169,10 +169,10 @@ Any background on any template, in either mode. A picked background is *pinned* 
 
 | Id | Look | Motion | Cost |
 |---|---|---|---|
-| `static` | Three radial glows in accents 1/2/3 (20%, 15%, 10%) at top-left, bottom-right, top-right | none | CSS only |
-| `blobs` | Three blurred pools (80px blur; 55, 50, 32 vmax) at 34/26/20% alpha dark, 22/18/14% light | 22s drift; with cursor follow, pools spring against the pointer (±24px / ±18px) | CSS + transforms |
+| `static` | Three radial glows in accents 1/2/3 (20/15/10% dark, 75/65/50% light) at top-left, bottom-right, top-right | none | CSS only |
+| `blobs` | Three blurred pools (80px blur; 55, 50, 32 vmax) at 34/26/20% alpha dark, 70/60/50% light | 22s drift; with cursor follow, pools spring against the pointer (±24px / ±18px) | CSS + transforms |
 | `glyph` | A canvas field of characters in the accents with waves and a cursor trail, over the static glows | waves, trail; pauses off-screen and in hidden tabs | Canvas, lazy-loaded |
-| `mesh-shader` | A slow WebGL color mesh of background + three accents at 70% (dark) / 45% (light) | slow flow (speed 0.25) | WebGL, lazy, opt-in package |
+| `mesh-shader` | A slow WebGL color mesh of background + three accents at 70% | slow flow (speed 0.25) | WebGL, lazy, opt-in package |
 | `waves` | Flowing waves: heavy cloth rolling away to a ridge under a dark sky | folds drift toward you; the cloth rises under the pointer, clicks ripple | WebGL2, lazy, no package |
 | `silk` | Satin folds with a soft sheen running along each crease | slow drape; answers the pointer and clicks | WebGL2, lazy, no package |
 | `liquid` | Polished metal bending the lights of a dark studio | slow warp; answers the pointer and clicks | WebGL2, lazy, no package |
@@ -191,7 +191,7 @@ The simple backgrounds sit under the calm-center wash (principle 4). The 3D scen
 
 - **Fill the frame.** Every scene runs past all four edges at any window shape. Size things from `span()`, never from a fixed width, and check 1100 × 350 and 390 × 760.
 - **Light, not objects.** Start from near black and add light in one leading hue, with the other accents as hints. The brightest spots burn toward white (`hot()`), and edges fall off softly.
-- **Develop it like film.** Scenes draw in high dynamic range; the film pass adds bloom, a tone curve, grain (which also hides banding) and a vignette. On light themes the same light is printed as ink on the page color.
+- **Develop it like film.** Scenes draw in high dynamic range; the film pass adds bloom, a tone curve, grain (which also hides banding) and a vignette. On light themes the shadows are the deep ground instead of black, and light climbs out of it the same way.
 - **Move slowly, answer locally.** Slow drift, a swell where the pointer is (`near()`), a ripple on click (`ripple()`), and a one second reveal on arrival.
 
 People can tune speed, glow and grain (`motion.scene`, a `SceneLook`). Scenes draw on an adaptive pixel budget, pause off-screen and in hidden tabs, and hold one still frame when motion is off. Without WebGL2 the static glows show instead. `sceneGuard` (`theme/background.ts`) keeps text readable over the brightest patch, including white-hot cores (`SCENE_HEAT`): dark panels dim what is behind them more (`--scene-dim`, down to 0.5), and only if that isn't enough does the scene fade. Never port a third-party background into the kit unless its license allows redistributing it.

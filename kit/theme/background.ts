@@ -1,5 +1,6 @@
 import { blendOver, contrast, parseHex, parseTriplet, type Rgb } from './color'
 import { BODY_MIN, glassOnGround, LARGE_MIN } from './contrast'
+import { backdropPaint } from './ground'
 import { getTemplate, themeFromTemplate, type Template } from './templates'
 import type { BackgroundKind, BuiltinBackground, SceneBackground, SceneLook, Theme } from './types'
 
@@ -102,24 +103,25 @@ export function applyTemplate(prev: Theme, template: Template): Theme {
 }
 
 // How strong the glyph field paints, per mode. The ceiling is what looks right on each ground;
-// the guard steps it down until body text on glass (and large text on the bare ground) still
-// passes with the field's brightest ink, assumed solid, under it. Never below the floor.
-export const GLYPH_OPACITY = { dark: { max: 0.9, min: 0.5 }, light: { max: 0.7, min: 0.35 } } as const
+// the guard steps it down until body text on glass still passes with the field's strongest ink,
+// assumed solid, under it. Never below the floor.
+export const GLYPH_OPACITY = { dark: { max: 0.9, min: 0.5 }, light: { max: 0.85, min: 0.35 } } as const
 
 // Peak coverage of the field: the shader's ink alpha tops out around this.
 const GLYPH_PEAK_INK = 0.6
 
 export function glyphOpacity(theme: Theme): number {
   const { max, min } = GLYPH_OPACITY[theme.mode]
-  const bg = parseHex(theme.tokens.background)
+  const paint = backdropPaint(theme)
+  const bg = parseHex(paint.ground)
   const text = parseHex(theme.tokens.text)
   const tint = parseTriplet(theme.tokens.surfaceTint)
-  const inks = [theme.tokens.accentPrimary, theme.tokens.accentSecondary, theme.tokens.accentTertiary].map(parseHex)
+  const inks = paint.accents.map(parseHex)
   const passes = (opacity: number) =>
     inks.every((ink) => {
       const ground = blendOver(ink, opacity * GLYPH_PEAK_INK, bg)
-      const glass = blendOver(tint, theme.glass.opacity, ground)
-      return contrast(text, glass) >= BODY_MIN && contrast(text, ground) >= LARGE_MIN
+      if (theme.mode === 'light') return contrast(text, glassOnGround(theme, ground)) >= BODY_MIN
+      return contrast(text, blendOver(tint, theme.glass.opacity, ground)) >= BODY_MIN && contrast(text, ground) >= LARGE_MIN
     })
   for (let o = max; o > min; o = Math.round((o - 0.05) * 100) / 100) if (passes(o)) return o
   return min
@@ -140,16 +142,20 @@ export const SCENE_HEAT: Record<SceneBackground, number> = { waves: 0, silk: 0, 
 // ...and how much of it covers the ground.
 const SCENE_COVER: Partial<Record<SceneBackground, number>> = { tide: 0.6 }
 
+// How dark the film pass lets a light theme's shadows go, as a share of the ground on screen.
+const SCENE_SHADOW = 0.6
+
 // The colors a scene can put behind a panel at its strongest, at a given paint opacity.
 export function sceneGrounds(theme: Theme, opacity: number): Rgb[] {
   const scene = theme.motion.background
   if (!isScene(scene)) return []
-  const bg = parseHex(theme.tokens.background)
-  // On light themes scenes never go lighter than the page, so the plain accent is the worst case.
-  const heat = theme.mode === 'dark' ? SCENE_HEAT[scene] : 0
-  return [theme.tokens.accentPrimary, theme.tokens.accentSecondary, theme.tokens.accentTertiary].map((accent) =>
-    blendOver(blendOver([255, 255, 255], heat, parseHex(accent)), opacity * levelOpacity(theme) * (SCENE_COVER[scene] ?? 1), bg)
-  )
+  const paint = backdropPaint(theme)
+  const bg = parseHex(paint.ground)
+  const cover = opacity * levelOpacity(theme) * (SCENE_COVER[scene] ?? 1)
+  // Dark text has the opposite worst case: the deepest shadow, not the brightest light.
+  if (theme.mode === 'light') return [blendOver(bg.map((c) => c * SCENE_SHADOW) as Rgb, cover, bg), ...paint.accents.map((accent) => blendOver(parseHex(accent), cover, bg))]
+  const heat = SCENE_HEAT[scene]
+  return paint.accents.map((accent) => blendOver(blendOver([255, 255, 255], heat, parseHex(accent)), cover, bg))
 }
 
 export interface SceneGuard {

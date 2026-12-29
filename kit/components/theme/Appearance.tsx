@@ -16,6 +16,7 @@ import { useTheme } from './ThemeProvider'
 import BackgroundPicker, { THUMB } from './BackgroundPicker'
 import { Row, Section, Segmented, Slider } from './controls'
 import { StudioColors, StudioLayout, StudioShare } from './ThemeStudio'
+import { templatePaint } from '../../theme/ground'
 import { applyTemplate } from '../../theme/background'
 import { listTemplates, templateVariant, type Template } from '../../theme/templates'
 import { panelStyleOf, type PanelStyle } from '../../theme/css'
@@ -29,18 +30,19 @@ const ring = (on: boolean) => (on ? 'ring-2 ring-[var(--focus-ring)]' : 'ring-1 
 
 // A template as a still swatch: its ground, a glass panel, and its three accents.
 function TemplateSwatch({ t, on, onPick }: { t: Template; on: boolean; onPick: () => void }) {
-  const glass = t.mode === 'light' ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.08)'
+  const glass = t.mode === 'light' ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.08)'
+  const { ground, accents, label } = templatePaint(t)
   return (
-    <button type="button" role="radio" aria-checked={on} onClick={onPick} className={cn(card, 'flex flex-col', ring(on))} style={{ background: t.background, color: t.text }}>
-      <span aria-hidden className="absolute -top-5 -right-5 h-16 w-16 rounded-full blur-xl" style={{ background: t.accentPrimary, opacity: 0.55 }} />
-      <span aria-hidden className="absolute -bottom-6 left-3 h-14 w-14 rounded-full blur-xl" style={{ background: t.accentSecondary, opacity: 0.45 }} />
+    <button type="button" role="radio" aria-checked={on} onClick={onPick} className={cn(card, 'flex flex-col', ring(on))} style={{ background: ground, color: label }}>
+      <span aria-hidden className="absolute -top-5 -right-5 h-16 w-16 rounded-full blur-xl" style={{ background: accents[0], opacity: 0.55 }} />
+      <span aria-hidden className="absolute -bottom-6 left-3 h-14 w-14 rounded-full blur-xl" style={{ background: accents[1], opacity: t.mode === 'light' ? 0.25 : 0.45 }} />
       <span className="relative flex h-16 items-end gap-1.5 p-2">
         <span className="h-10 flex-1 rounded-md border border-white/15 p-1.5" style={{ background: glass }}>
           <span className="block h-1.5 w-2/3 rounded-full opacity-50" style={{ background: t.text }} />
           <span className="mt-1.5 block h-2.5 w-8 rounded-sm" style={{ background: t.accentPrimary }} />
         </span>
         <span className="flex flex-col gap-1">
-          {[t.accentPrimary, t.accentSecondary, t.accentTertiary].map((c, i) => <span key={i} className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />)}
+          {accents.map((c, i) => <span key={i} className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />)}
         </span>
       </span>
       <span className="relative flex items-center justify-between px-2 pb-1.5 text-xs font-semibold">

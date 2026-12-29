@@ -42,12 +42,12 @@ function useSceneStills(theme: Theme): Record<string, string> {
 
 // A still picture of each simple background, drawn from the current accents. Unknown ids get the glow.
 export const THUMB: Record<string, string> = {
-  static: 'radial-gradient(60% 70% at 15% 20%, rgba(var(--accent-1-rgb),0.45), transparent), radial-gradient(55% 60% at 90% 85%, rgba(var(--accent-2-rgb),0.35), transparent)',
-  blobs: 'radial-gradient(45% 55% at 25% 30%, rgba(var(--accent-1-rgb),0.7), transparent 70%), radial-gradient(40% 50% at 80% 70%, rgba(var(--accent-2-rgb),0.6), transparent 70%), radial-gradient(30% 35% at 70% 15%, rgba(var(--accent-3-rgb),0.5), transparent 70%)',
-  glyph: 'repeating-linear-gradient(90deg, rgba(var(--accent-1-rgb),0.35) 0 2px, transparent 2px 7px), repeating-linear-gradient(0deg, transparent 0 5px, rgba(var(--bg-rgb),0.9) 5px 9px)',
-  dots: 'radial-gradient(circle, rgba(var(--accent-1-rgb),0.6) 1px, transparent 1.6px) 0 0 / 9px 9px',
+  static: 'radial-gradient(60% 70% at 15% 20%, rgba(var(--glow-1-rgb),0.45), transparent), radial-gradient(55% 60% at 90% 85%, rgba(var(--glow-2-rgb),0.35), transparent)',
+  blobs: 'radial-gradient(45% 55% at 25% 30%, rgba(var(--glow-1-rgb),0.7), transparent 70%), radial-gradient(40% 50% at 80% 70%, rgba(var(--glow-2-rgb),0.6), transparent 70%), radial-gradient(30% 35% at 70% 15%, rgba(var(--glow-3-rgb),0.5), transparent 70%)',
+  glyph: 'repeating-linear-gradient(90deg, rgba(var(--glow-1-rgb),0.35) 0 2px, transparent 2px 7px), repeating-linear-gradient(0deg, transparent 0 5px, rgba(var(--ground-rgb),0.9) 5px 9px)',
+  dots: 'radial-gradient(circle, rgba(var(--glow-1-rgb),0.6) 1px, transparent 1.6px) 0 0 / 9px 9px',
   plain: 'none',
-  'mesh-shader': 'conic-gradient(from 200deg at 40% 60%, rgba(var(--accent-1-rgb),0.6), rgba(var(--accent-2-rgb),0.6), rgba(var(--accent-3-rgb),0.6), rgba(var(--accent-1-rgb),0.6))',
+  'mesh-shader': 'conic-gradient(from 200deg at 40% 60%, rgba(var(--glow-1-rgb),0.6), rgba(var(--glow-2-rgb),0.6), rgba(var(--glow-3-rgb),0.6), rgba(var(--glow-1-rgb),0.6))',
 }
 
 const HOVER_MS = 140
@@ -213,7 +213,7 @@ export default function BackgroundPicker() {
                   clearTimeout(timer.current)
                   timer.current = setTimeout(() => setTrying(on ? null : b.id), HOVER_MS)
                 }}
-                className={cn('press group relative h-20 w-28 shrink-0 cursor-pointer snap-start overflow-hidden rounded-[calc(var(--radius)*0.55)] bg-background text-left ring-offset-2 ring-offset-[var(--bg)] focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] md:h-[5.25rem] md:w-auto', on ? 'ring-2 ring-[var(--focus-ring)]' : 'ring-1 ring-[var(--border)] hover:ring-[var(--text-muted)]')}
+                className={cn('press group relative h-20 w-28 shrink-0 cursor-pointer snap-start overflow-hidden rounded-[calc(var(--radius)*0.55)] text-left ring-offset-2 ring-offset-[var(--bg)] focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] md:h-[5.25rem] md:w-auto', b.id === 'plain' ? 'bg-background' : 'bg-[var(--ground)]', on ? 'ring-2 ring-[var(--focus-ring)]' : 'ring-1 ring-[var(--border)] hover:ring-[var(--text-muted)]')}
               >
                 <span aria-hidden className="absolute inset-0 transition-transform duration-300 group-hover:scale-105" style={{ background: picture }} />
                 <span className="absolute inset-x-0 bottom-0 truncate bg-[linear-gradient(to_top,rgba(var(--bg-rgb),0.92)_30%,transparent)] px-2 pt-5 pb-1.5 text-xs font-medium">{b.label}</span>

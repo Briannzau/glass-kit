@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { mix } from '../../../theme/color'
+import { deepGround } from '../../../theme/ground'
 import type { SceneBackground, SceneLook } from '../../../theme/types'
 import { SCENES, stageColors } from './index'
 import { mountStage, type Stage, type StageState } from './stage'
@@ -9,9 +11,9 @@ export interface LiveBackgroundProps extends Partial<SceneLook> {
   scene?: SceneBackground
   // Hex. One color is enough: the others follow it.
   colors?: readonly [string, string?, string?]
-  // Hex. The ground the scene is developed on.
+  // Hex. The ground the scene is developed on. With `light`, its hue at full strength.
   background?: string
-  // Draw as ink on a light page instead of light on a dark one.
+  // Daylight: a deep colored ground instead of a near-black one.
   light?: boolean
   // Follow the pointer.
   follow?: boolean
@@ -33,8 +35,9 @@ export default function LiveBackground({ scene = 'waves', colors = ['#a78bfa', '
   const latest = useRef<StageState | null>(null)
   const [reduced, setReduced] = useState(false)
   const [a, b = a, c = b] = colors
-  const ground = background ?? (light ? '#f4f4f5' : '#050507')
-  const state = useMemo<StageState>(() => ({ still: still || reduced, follow: follow && !still && !reduced, colors: stageColors(ground, [a, b, c], light), look: { speed, glow, grain } }), [still, reduced, follow, ground, a, b, c, light, speed, glow, grain])
+  const page = background ?? (light ? mix(a, '#ffffff', 0.2) : '#050507')
+  const ground = light ? deepGround(page) : page
+  const state = useMemo<StageState>(() => ({ still: still || reduced, follow: follow && !still && !reduced, colors: stageColors(page, [a, b, c], light), look: { speed, glow, grain } }), [still, reduced, follow, page, a, b, c, light, speed, glow, grain])
 
   useEffect(() => {
     const mq = matchMedia('(prefers-reduced-motion: reduce)')

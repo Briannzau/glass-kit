@@ -64,7 +64,7 @@ void main() {
   float at = mix(star, haze, dust);
   vec2 d = gl_Position.xy / w * span() - pointer();
   at *= 1.0 + 1.6 * uHover * exp(-dot(d, d) * 8.0) + 2.5 * ripple(gl_Position.xy / w * span());
-  vLight = hot(mix(tint, vec3(1.0, 0.92, 0.86) * (1.0 - uLight) + tint * uLight, 0.5 * core), at);
+  vLight = hot(mix(tint, vec3(1.0, 0.92, 0.86), 0.5 * core), at);
   vDust = dust;
 }`,
       fragment: `
