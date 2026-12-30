@@ -28,7 +28,7 @@ Every tool page uses the same four parts, top to bottom:
 | Answer | `Panel span={8}` + a chart | The one chart that answers the page's question. 8 or 12 columns wide. A gauge or a short list can sit beside it in 4. |
 | Detail | `Panel` in a `DashGrid` | Breakdowns, rankings, short lists. Each panel one idea. 4, 6 or 12 columns. |
 
-Grids: `DashGrid` for fixed pages (12 columns on desktop, 2 on tablet, 1 on phone). `WidgetGrid` (DESIGN.md §7) for pages people arrange themselves, like a Home dashboard.
+Grids: `PanelGrid` for report pages: panels fit their content, leave no gaps, and people can size and move them. `DashGrid` for pages that should stay fixed (12 columns on desktop, 2 on tablet, 1 on phone). `WidgetGrid` (DESIGN.md §7) for pages people arrange themselves, like a Home dashboard.
 
 ## 3. Pick the form
 

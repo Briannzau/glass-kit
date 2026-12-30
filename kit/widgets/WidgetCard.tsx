@@ -5,12 +5,9 @@ import Spotlight from '../components/motion/Spotlight'
 import { Check, MoreHorizontal } from '../components/icons'
 import { cn } from '../lib/cn'
 import { useWidgetRegistry } from './context'
-import { SIZES, useTile } from './FreeGrid'
+import { menuItem as item, SizeItems, useTile } from './FreeGrid'
 import type { WidgetInstance } from './layout'
-import { COLUMNS } from './pack'
 
-const item = 'flex h-9 cursor-pointer items-center gap-2 rounded-[calc(var(--radius)*0.4)] px-2 text-[13px] outline-none data-[highlighted]:bg-surface-2'
-const chip = 'num flex h-9 flex-1 cursor-pointer items-center justify-center rounded-md text-xs outline-none data-[highlighted]:bg-surface-2'
 
 // Every tile's "..." menu: switch style, pick a size, move, remove. Keyboard reachable (Radix menu).
 export function WidgetMenu({ instance, onChange, onRemove, onMove }: { instance: WidgetInstance; onChange: (next: WidgetInstance) => void; onRemove?: () => void; onMove?: (delta: -1 | 1) => void }) {
@@ -40,17 +37,7 @@ export function WidgetMenu({ instance, onChange, onRemove, onMove }: { instance:
           )}
           {tile && (
             <div className="hidden lg:block">
-              <Menu.Label className="px-2 pt-1 pb-0.5 text-[11px] font-semibold tracking-wide text-muted uppercase">Size</Menu.Label>
-              {/* The menu stays open, so sizes can be tried one after another. */}
-              <div className="flex gap-1 px-1 pb-1">
-                {SIZES.map((s) => (
-                  <Menu.Item key={s.id} onSelect={(e) => { e.preventDefault(); tile.resize({ cols: s.cols, rows: s.rows }) }} className={cn(chip, 'px-2.5', tile.cols === s.cols && tile.rows === s.rows && 'bg-[rgba(var(--accent-1-rgb),0.18)] text-accent-1')}>
-                    {s.label}
-                  </Menu.Item>
-                ))}
-              </div>
-              <Menu.Item onSelect={(e) => { e.preventDefault(); tile.resize({ cols: COLUMNS }) }} className={item}>Fill the row</Menu.Item>
-              <Menu.Item onSelect={(e) => { e.preventDefault(); tile.fit() }} className={item}>Fit to content</Menu.Item>
+              <SizeItems tile={tile} />
             </div>
           )}
           {onMove && (

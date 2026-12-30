@@ -216,11 +216,13 @@ People can tune speed, glow and grain (`motion.scene`, a `SceneLook`). Scenes dr
 - Widgets get the size on screen in `instance.cols` and `instance.rows`, as fractions. Compare with `< 1.5`, not `=== 1`, and show less when short. What still doesn't fit scrolls inside the tile.
 - A layout is an ordered list of `{ id, type, variant, cols, rows, options }`, max 24 tiles, validated on every read (unknown types dropped, bad variants reset, sizes repaired, options limited to 12 primitive values).
 
-**Sizing.** Hover a tile's edge or corner on desktop and drag it, at any time. Escape cancels; double-click the bottom edge to fit the content. The "…" menu has **Small, Medium, Large, Fill the row** and **Fit to content**. Every change can be undone.
+**Sizing.** Hover a tile's edge or corner on desktop and drag it, at any time. Drag a tile by its title bar to move it. Escape cancels; double-click the bottom edge to fit the content. The "…" menu has **Small, Medium, Large, Fill the row** and **Fit to content**. Every change can be undone.
 
 **Edit layout.** A toggle shows every handle, with a gentle 0.25° wiggle: a grip pill at the top (drag to reorder; focus it and use arrow keys to move by one) and a corner (drag, or focus it and use the arrow keys to size). The "…" menu gains Move earlier/later and Remove. The toolbar gains **Add tile** (a right sheet with search, categories and a live half-scale preview of each widget) and **Reset**.
 
-**Any page.** `FreeGrid` is the same grid without the widget registry: pass `tiles` (`{ id, title, cols, rows }`), save what `onChange` gives you, and render each panel. `useTile()` inside a panel tells it its size and can change it.
+**Any page.** `PanelGrid` gives a page of panels the same freedom: pass `panels` (`{ id, title, cols, content }`), and each is as tall as its content until someone sizes it. A panel moves by its title bar and sizes from its edges; pressing the corner opens the size menu, with Move earlier, Move later and Reset this page. The arrangement is kept in the browser (`storageKey`) or by your server (`initial`, `onChange`), and Undo stays in reach after a change. Give charts and maps a `rows`, since they take any height.
+
+`FreeGrid` is the grid under both, with no storage and no registry. `useTile()` inside a tile tells it its size and can change it.
 
 ---
 

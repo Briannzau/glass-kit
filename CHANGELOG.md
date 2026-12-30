@@ -5,7 +5,8 @@
 **New**
 
 - **Free sizing for tiles:** drag any edge or corner of a tile in `WidgetGrid`, or pick Small, Medium, Large, Fill the row or Fit to content. Neighbors give or take the room, and the page never shows an empty space. Every layout change can be undone.
-- **`FreeGrid`** brings the same grid to any page made of panels, without the widget registry. `pack()` is the layout on its own, with no React.
+- **`PanelGrid`** brings the same freedom to any page made of panels: each fits its content until someone sizes it, moves by its title bar, and stays where they put it.
+- **`FreeGrid`** is the grid under both, for layouts you save yourself. `pack()` is the layout on its own, with no React.
 
 **Improved**
 
