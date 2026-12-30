@@ -54,7 +54,7 @@ export function Sparkline({ values, tone = 'accent', className, label }: { value
   const d = linePath(values, W, H)
   const color = tone === 'accent' ? 'var(--accent-1)' : `var(--${tone})`
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className={cn('h-9 w-full overflow-visible', className)} role="img" aria-label={label}>
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className={cn('w-full overflow-visible', className ?? 'h-9')} role="img" aria-label={label}>
       <defs>
         <linearGradient id={`${id}-f`} x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stopColor={color} stopOpacity="0.28" />

@@ -26,7 +26,7 @@ function ChartWidget({ instance, title, data, menu }: WidgetProps<ChartData>) {
   const action = data.range ? <span className="text-xs text-muted">{data.range}</span> : null
   // The chart takes whatever height the tile has left (it used to be a fixed 160px, which a
   // one-row tile clipped to nothing). Phones and tablets size tiles to content, so it keeps a floor there.
-  const small = instance.rows === 1
+  const small = instance.rows < 1.5
   if (instance.variant === 'line') {
     return (
       <WidgetCard title={title} menu={menu} action={action} bodyClassName="flex min-h-0 flex-col pt-0">

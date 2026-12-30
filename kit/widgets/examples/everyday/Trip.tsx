@@ -19,7 +19,7 @@ export interface TripData {
 
 function TripWidget({ title, data, menu }: WidgetProps<TripData>) {
   return (
-    <WidgetCard bare title={title} menu={menu} className="min-h-72 text-white [&_header_button]:text-white" bodyClassName="flex flex-col justify-end">
+    <WidgetCard bare title={title} menu={menu} className="max-md:min-h-72 text-white [&_header_button]:text-white" bodyClassName="flex flex-col justify-end">
       <div aria-hidden className="absolute inset-0 -z-10">
         {data.image ? <div className="h-full w-full" style={{ background: `center / cover url("${data.image}")` }} /> : <Landscape className="h-full w-full" />}
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(8_10_24/0.4),transparent_35%,rgb(8_10_24/0.72))]" />

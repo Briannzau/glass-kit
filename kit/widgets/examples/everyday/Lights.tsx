@@ -16,22 +16,24 @@ export interface LightsData {
   onDim?: (brightness: number) => void
 }
 
-function LightsWidget({ title, data, menu }: WidgetProps<LightsData>) {
+function LightsWidget({ instance, title, data, menu }: WidgetProps<LightsData>) {
   const [on, setOn] = useState<Record<string, boolean>>({})
   const [level, setLevel] = useState(data.brightness ?? 70)
   const isOn = (r: LightsData['rooms'][number]) => on[r.id] ?? r.on
   if (data.rooms.length === 0) return <WidgetCard title={title} menu={menu}><Empty>No lights yet</Empty></WidgetCard>
+  // Too short for two lines of rooms and a dimmer: one line of rooms.
+  const short = instance.rows < 1.75
   const lit = data.rooms.filter(isOn).length
   return (
     <WidgetCard title={title} menu={menu} action={<span className="text-xs text-muted">{lit} on</span>} bodyClassName="flex flex-col gap-3 pt-0">
-      <ul className="grid flex-1 grid-cols-2 gap-2">
+      <ul className={cn('grid min-h-0 flex-1 gap-2', short ? 'grid-cols-4' : 'grid-cols-2')}>
         {data.rooms.slice(0, 4).map((r) => {
           const active = isOn(r)
           return (
             <li key={r.id}>
-              <button type="button" aria-pressed={active} onClick={() => { setOn((s) => ({ ...s, [r.id]: !active })); data.onToggle?.(r.id, !active) }} className="press relative flex h-full min-h-20 w-full cursor-pointer flex-col justify-between overflow-hidden rounded-[calc(var(--radius)*0.7)] bg-surface-2 p-3 text-left">
+              <button type="button" aria-pressed={active} onClick={() => { setOn((s) => ({ ...s, [r.id]: !active })); data.onToggle?.(r.id, !active) }} className={cn('press relative flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden rounded-[calc(var(--radius)*0.7)] bg-surface-2 p-3 text-left', short ? 'min-h-11' : 'min-h-20')}>
                 <span aria-hidden className="absolute inset-0 transition-opacity duration-300" style={{ opacity: active ? 0.25 + level / 135 : 0, background: 'radial-gradient(130% 120% at 85% 0%, color-mix(in oklab, var(--art-warm) 80%, #fff), color-mix(in oklab, var(--art-warm) 45%, transparent) 50%, transparent 85%)' }} />
-                <Lamp className={cn('relative h-5 w-5', !active && 'text-muted')} />
+                {!short && <Lamp className={cn('relative h-5 w-5', !active && 'text-muted')} />}
                 <span className="relative">
                   <span className="block truncate text-[13px] font-medium">{r.name}</span>
                   <span className={cn('num block text-xs', !active && 'text-muted')}>{active ? `${level}%` : 'Off'}</span>
@@ -41,7 +43,7 @@ function LightsWidget({ title, data, menu }: WidgetProps<LightsData>) {
           )
         })}
       </ul>
-      <input type="range" min={10} max={100} step={5} value={level} disabled={lit === 0} onChange={(e) => { setLevel(Number(e.target.value)); data.onDim?.(Number(e.target.value)) }} aria-label="Brightness" className="studio-range h-6 w-full cursor-pointer disabled:opacity-50" style={{ '--pct': `${((level - 10) / 90) * 100}%` } as React.CSSProperties} />
+      {!short && <input type="range" min={10} max={100} step={5} value={level} disabled={lit === 0} onChange={(e) => { setLevel(Number(e.target.value)); data.onDim?.(Number(e.target.value)) }} aria-label="Brightness" className="studio-range h-6 w-full cursor-pointer disabled:opacity-50" style={{ '--pct': `${((level - 10) / 90) * 100}%` } as React.CSSProperties} />}
     </WidgetCard>
   )
 }

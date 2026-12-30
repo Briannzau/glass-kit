@@ -60,7 +60,7 @@ function CalendarBody({ instance, title, data, menu, narrow }: WidgetProps<Calen
   if (!agendaOnly && view === 'week' && !narrow) {
     return (
       <WidgetCard title={title} menu={menu} action={toggle} bodyClassName="flex min-h-0 flex-col pt-0">
-        <TimeGrid days={week.map((d) => d.date)} events={events} today={data.today} onPickDay={(d) => { setPicked(d); setView('day') }} hourHeight={instance.rows >= 3 ? 40 : 32} className="min-h-0 flex-1" />
+        <TimeGrid days={week.map((d) => d.date)} events={events} today={data.today} onPickDay={(d) => { setPicked(d); setView('day') }} hourHeight={instance.rows >= 2.5 ? 40 : 32} className="min-h-0 flex-1" />
       </WidgetCard>
     )
   }
@@ -88,12 +88,12 @@ function CalendarBody({ instance, title, data, menu, narrow }: WidgetProps<Calen
   )
   const dayEvents = events.filter((e) => e.date === selected.date)
   // A day grid needs room; on a one-row or narrow tile the day shows as a list.
-  const asGrid = !agendaOnly && instance.rows >= 2 && dayEvents.length > 0
+  const asGrid = !agendaOnly && instance.rows >= 1.5 && dayEvents.length > 0
   return (
     <WidgetCard title={title} menu={menu} action={toggle || <span className="text-xs text-muted">{day(selected.date, { weekday: 'long', month: 'short', day: 'numeric' })}</span>} bodyClassName="flex min-h-0 flex-col gap-2.5 pt-0">
       {!agendaOnly && strip}
       {asGrid ? (
-        <TimeGrid days={[selected.date]} events={dayEvents} today={data.today} hourHeight={instance.rows >= 3 ? 44 : 34} className="min-h-0 flex-1" />
+        <TimeGrid days={[selected.date]} events={dayEvents} today={data.today} hourHeight={instance.rows >= 2.5 ? 44 : 34} className="min-h-0 flex-1" />
       ) : (
         <ol className="min-h-0 flex-1 space-y-1.5 overflow-y-auto">
           {selected.events.length === 0 && <li className="py-4 text-center text-[13px] text-muted">Nothing scheduled</li>}

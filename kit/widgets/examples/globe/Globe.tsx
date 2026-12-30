@@ -34,7 +34,7 @@ function GlobeWidget({ instance, title, data, menu }: WidgetProps<GlobeData>) {
           ))}
         </ol>
       </div>
-      <div className="relative flex min-h-[220px] items-center justify-center">
+      <div className="relative flex max-md:min-h-[220px] items-center justify-center">
         <Suspense fallback={<div aria-hidden className="skeleton mx-auto aspect-square h-full max-h-[280px] rounded-full" />}>
           <GlobeCanvas data={data} spin={instance.variant !== 'static'} label={summary} />
         </Suspense>

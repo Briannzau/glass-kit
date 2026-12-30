@@ -22,6 +22,8 @@ export interface WeatherData {
 
 function WeatherWidget({ instance, title, data, menu }: WidgetProps<WeatherData>) {
   const off = useMotionOff()
+  // Too short for the day ahead: just now.
+  const short = instance.rows < 1.75
   const night = instance.variant === 'night'
   const temps = data.hours.map((h) => h.temp)
   const [min, max] = [Math.min(...temps), Math.max(...temps)]
@@ -29,7 +31,7 @@ function WeatherWidget({ instance, title, data, menu }: WidgetProps<WeatherData>
   const pts = data.hours.map((h, i) => [((i + 0.5) / data.hours.length) * W, 40 - ((h.temp - min) / (max - min || 1)) * 30] as const)
   const line = pts.map(([x, y], i) => (i ? `S${x - 18} ${y} ${x} ${y}` : `M${x} ${y}`)).join(' ')
   return (
-    <WidgetCard bare title={<span className="font-medium">{data.place}</span>} menu={menu} className="min-h-72 text-white [&_header_button]:text-white" bodyClassName="flex flex-col pt-0">
+    <WidgetCard bare title={<span className="font-medium">{data.place}</span>} menu={menu} className="max-md:min-h-72 text-white [&_header_button]:text-white" bodyClassName="flex flex-col pt-0">
       <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden" style={{ background: night ? `linear-gradient(170deg, var(--art-base), ${deep('var(--accent-1)', 40)})` : `linear-gradient(170deg, ${deep('var(--accent-2)', 42)} 10%, ${deep('var(--accent-1)', 62)} 100%)` }}>
         <div className={cn('absolute rounded-full', night ? 'top-6 right-8 h-14 w-14 shadow-[0_0_50px_rgb(255_255_255/0.45)]' : 'top-8 right-8 h-24 w-24 shadow-[0_0_90px_36px_rgb(255_255_255/0.32)]')} style={{ background: night ? 'radial-gradient(circle at 35% 35%, #fff, #c9cfe6)' : 'radial-gradient(circle at 38% 34%, #fff, color-mix(in oklab, var(--art-warm) 75%, #fff))' }} />
         {night && Array.from({ length: 26 }, (_, i) => <span key={i} className="absolute h-[2px] w-[2px] rounded-full bg-white" style={{ left: `${(i * 37) % 100}%`, top: `${(i * 23) % 62}%`, opacity: 0.3 + ((i * 7) % 6) / 10 }} />)}
@@ -38,10 +40,10 @@ function WeatherWidget({ instance, title, data, menu }: WidgetProps<WeatherData>
         ))}
       </div>
       <p className="sr-only">{title}</p>
-      <p className="num text-6xl leading-none font-semibold tracking-tighter">{data.now}°</p>
+      <p className={cn('num leading-none font-semibold tracking-tighter', short ? 'text-4xl' : 'text-6xl')}>{data.now}°</p>
       <p className="mt-2 text-[13px] font-medium">{data.summary}</p>
       <p className="num text-xs text-white/85">High {data.high}° · Low {data.low}°</p>
-      <div className="mt-auto pt-3">
+      {!short && <div className="mt-auto pt-3">
         <svg viewBox={`0 0 ${W} 48`} preserveAspectRatio="none" className="h-12 w-full overflow-visible" role="img" aria-label={`Temperatures today: ${data.hours.map((h) => `${h.label} ${h.temp}°`).join(', ')}`}>
           <path d={`${line} V48 H${pts[0][0]}Z`} fill="#fff" opacity="0.14" />
           <path d={line} fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
@@ -54,7 +56,7 @@ function WeatherWidget({ instance, title, data, menu }: WidgetProps<WeatherData>
             </li>
           ))}
         </ul>
-      </div>
+      </div>}
     </WidgetCard>
   )
 }

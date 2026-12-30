@@ -204,17 +204,23 @@ People can tune speed, glow and grain (`motion.scene`, a `SceneLook`). Scenes dr
 
 | Width | Columns | Row height | Gap |
 |---|---|---|---|
-| ≥ 1024px (lg) | 12 | 9.5rem rows; tiles span 1 – 3 rows | `--gap` |
-| 768 – 1023px (md) | 6 | content height | `--gap` |
+| ≥ 1024px (lg) | 12, in half steps | 9.5rem rows, in sixteenths; tiles are half a row to 8 rows tall | `--gap` |
+| 768 – 1023px (md) | 6 | the same rows | `--gap` |
 | < 768px | 2 | content height, with floors | `--gap` × 0.7 |
 
-- Tile widths are one of **3, 4, 5, 6, 8, 12** columns; heights **1, 2, 3** rows. Resizing snaps to the nearest allowed width.
-- Tablets: 3 and 4 become half width (3 of 6); everything wider becomes full width.
-- Phones: one-row tiles 4 columns or narrower pair up two across; everything else is full width. Height floors: 1 row 8rem, 2 rows 18rem, 3 rows 24rem.
-- `grid-auto-flow: row dense` on desktop, so small tiles fill holes.
+- **Any size.** A tile is 2 to 12 columns wide and half a row to 8 rows tall. Give new widgets a `defaultSize`; people take it from there.
+- **No empty space, ever.** `pack()` fills the page like a wall: it finds the lowest open stretch, lays the next tiles along it, and hands space too small for the next tile to the tiles already there. No holes at the end of a row, under a short tile or at the bottom of the page.
+- **Neighbors share an edge.** Making a tile wider makes the one beside it narrower, instead of pushing it to the next line. A neighbor that would get under 2 columns moves down.
+- Tablets: tiles under 6 columns take half the width, everything else all of it, packed the same way.
+- Phones: small tiles pair up two across, and one without a partner takes the row. Height floors: 8rem, 18rem from 1.5 rows, 24rem from 2.5.
+- Widgets get the size on screen in `instance.cols` and `instance.rows`, as fractions. Compare with `< 1.5`, not `=== 1`, and show less when short. What still doesn't fit scrolls inside the tile.
 - A layout is an ordered list of `{ id, type, variant, cols, rows, options }`, max 24 tiles, validated on every read (unknown types dropped, bad variants reset, sizes repaired, options limited to 12 primitive values).
 
-**Edit layout.** A toggle shows, on every tile: a grip pill at the top (drag to reorder; focus it and use arrow keys to move by one), a resize handle on the right edge (drag, or focus it and use ←/→; desktop only), and a gentle 0.25° wiggle. The "…" menu gains Move earlier/later and Remove. The toolbar gains **Add tile** (a right sheet with search, categories and a live half-scale preview of each widget) and **Reset**.
+**Sizing.** Hover a tile's edge or corner on desktop and drag it, at any time. Escape cancels; double-click the bottom edge to fit the content. The "…" menu has **Small, Medium, Large, Fill the row** and **Fit to content**. Every change can be undone.
+
+**Edit layout.** A toggle shows every handle, with a gentle 0.25° wiggle: a grip pill at the top (drag to reorder; focus it and use arrow keys to move by one) and a corner (drag, or focus it and use the arrow keys to size). The "…" menu gains Move earlier/later and Remove. The toolbar gains **Add tile** (a right sheet with search, categories and a live half-scale preview of each widget) and **Reset**.
+
+**Any page.** `FreeGrid` is the same grid without the widget registry: pass `tiles` (`{ id, title, cols, rows }`), save what `onChange` gives you, and render each panel. `useTile()` inside a panel tells it its size and can change it.
 
 ---
 
@@ -231,7 +237,7 @@ People can tune speed, glow and grain (`motion.scene`, a `SceneLook`). Scenes dr
 └──────────────────────────────────────────────
 ```
 
-- **Header:** title (a link if the widget has a page), optional muted action ("30D", "All systems normal"), then the **"…" menu**: Style (variants), Width (3/4/5/6/8/12), Height (1/2/3), and in edit mode Move earlier, Move later, Remove. 44px target on phones.
+- **Header:** title (a link if the widget has a page), optional muted action ("30D", "All systems normal"), then the **"…" menu**: Style (variants), Size (Small, Medium, Large, Fill the row, Fit to content), and in edit mode Move earlier, Move later, Remove. 44px target on phones.
 - **Value:** the one number. Animated with NumberFlow (only changing digits roll), formatted with `Intl.NumberFormat` options.
 - **Sub:** one line, semantic color: positive, negative, warning or muted.
 - **Body:** fills the remaining height (`flex-1 min-h-0`), scrolls if it must.
