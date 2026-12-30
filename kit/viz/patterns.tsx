@@ -45,7 +45,7 @@ export function DashGrid({ children, className }: { children: React.ReactNode; c
 // A titled glass panel. `span` sets its width in a DashGrid; `seeAll` adds the footer link.
 export function Panel({ title, action, href, seeAll, span = 6, className, bodyClassName, children }: { title?: string; action?: React.ReactNode; href?: string; seeAll?: { href: string; label?: string }; span?: Span; className?: string; bodyClassName?: string; children: React.ReactNode }) {
   return (
-    <section className={cn('glass flex min-w-0 flex-col', span === 12 ? 'md:col-span-2' : span >= 7 && 'md:col-span-2', SPAN[span], className)}>
+    <section className={cn('glass flex h-full min-w-0 flex-col', span === 12 ? 'md:col-span-2' : span >= 7 && 'md:col-span-2', SPAN[span], className)}>
       {(title || action) && (
         <header className="flex min-h-11 items-center gap-2 px-[var(--pad)] pt-2">
           {title && (href ? <a href={href} className="truncate text-[13px] font-semibold hover:text-accent-1">{title}</a> : <h2 className="truncate text-[13px] font-semibold">{title}</h2>)}

@@ -5,6 +5,7 @@
 // this plus the widget registry; use it directly for any page made of panels.
 
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import * as Menu from '@radix-ui/react-dropdown-menu'
 import { animate, motion, useMotionValue, type MotionValue } from 'motion/react'
 import { useTheme } from '../components/theme/ThemeProvider'
 import { GripVertical } from '../components/icons'
@@ -13,6 +14,9 @@ import { COL_STEP, COLUMNS, drawnSizes, pack, ROW_STEP, roundRows, sizeTile, typ
 
 export interface FreeTile extends Sized {
   title: string
+  // As tall as its content, whatever that is today. `rows` is the guess used until it is measured.
+  // Turns off when someone sets a height, and back on with Fit to content.
+  fit?: boolean
 }
 
 // Quick picks for a tile's size. "Full" keeps the height; "fit" makes it as tall as its content.
@@ -65,11 +69,13 @@ interface FreeGridProps<T extends FreeTile> {
   // False for pages nobody can rearrange.
   resizable?: boolean
   className?: string
+  // Adds "Reset this page" to the size menu.
+  onReset?: () => void
   // Screen readers hear what changed.
   onAnnounce?: (message: string) => void
 }
 
-export default function FreeGrid<T extends FreeTile>({ tiles, onChange, children, editing = false, resizable = true, className, onAnnounce }: FreeGridProps<T>) {
+export default function FreeGrid<T extends FreeTile>({ tiles, onChange, children, editing = false, resizable = true, className, onReset, onAnnounce }: FreeGridProps<T>) {
   const { theme, reducedMotion } = useTheme()
   const motionOn = theme.motion.preset !== 'off' && !(reducedMotion && !theme.motion.overrideReducedMotion)
   const gridRef = useRef<HTMLDivElement>(null)
@@ -77,23 +83,53 @@ export default function FreeGrid<T extends FreeTile>({ tiles, onChange, children
   // While an edge is dragged: the sizes under the pointer, saved on release.
   const [sizing, setSizing] = useState<{ id: string; tiles: T[] } | null>(null)
 
-  const shown = sizing?.tiles ?? tiles
+  const [measured, setMeasured] = useState<ReadonlyMap<string, number>>(new Map())
+  const known = useMemo(() => tiles.map((t) => (t.fit && measured.has(t.id) ? { ...t, rows: measured.get(t.id)! } : t)), [tiles, measured])
+  const shown = sizing?.tiles ?? known
   const held = sizing?.id
   const desktop = useMemo(() => pack(shown, { held }), [shown, held])
   const tablet = useMemo(() => pack(shown.map((t) => ({ ...t, cols: shareOfTablet(t.cols) })), { columns: TABLET }), [shown])
   const pairs = useMemo(() => phonePairs(shown), [shown])
   const drawn = useMemo(() => new Map(drawnSizes(shown, desktop).map((t) => [t.id, t])), [shown, desktop])
 
-  const latest = useRef({ tiles, onChange, onAnnounce, desktop })
+  const latest = useRef({ tiles: known, onChange, onAnnounce })
   useLayoutEffect(() => {
-    latest.current = { tiles, onChange, onAnnounce, desktop }
+    latest.current = { tiles: known, onChange, onAnnounce }
   })
+
+  // Tiles that fit their content are measured before the page paints, and again when the content or the page changes.
+  const fitIds = tiles.filter((t) => t.fit).map((t) => t.id).join(' ')
+  const isSizing = sizing !== null
+  useLayoutEffect(() => {
+    const grid = gridRef.current
+    if (!grid || !fitIds || isSizing) return
+    const ids = fitIds.split(' ')
+    const measure = () => {
+      const next = new Map(ids.flatMap((id) => {
+        const rows = contentRows(grid.querySelector<HTMLElement>(`[data-tile-id="${CSS.escape(id)}"]`))
+        return rows ? [[id, roundRows(rows)] as const] : []
+      }))
+      setMeasured((now) => (next.size === now.size && [...next].every(([id, rows]) => now.get(id) === rows) ? now : next))
+    }
+    measure()
+    let frame = 0
+    const watcher = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(measure)
+    })
+    watcher.observe(grid)
+    for (const el of grid.querySelectorAll('[data-tile-id] > * > *, [data-tile-id] > * > * > *')) watcher.observe(el)
+    return () => {
+      cancelAnimationFrame(frame)
+      watcher.disconnect()
+    }
+  }, [fitIds, isSizing])
 
   const tileEl = (id: string) => gridRef.current?.querySelector<HTMLElement>(`[data-tile-id="${CSS.escape(id)}"]`) ?? null
 
   const resize = useCallback((id: string, size: { cols?: number; rows?: number }) => {
     const { tiles, onChange, onAnnounce } = latest.current
-    const sized = sizeTile(tiles, id, size)
+    const sized = setHeight(sizeTile(tiles, id, size), id, size.rows)
     const next = drawnSizes(sized, pack(sized, { held: id }))
     const now = next.find((t) => t.id === id)
     onChange(next)
@@ -102,6 +138,8 @@ export default function FreeGrid<T extends FreeTile>({ tiles, onChange, children
 
   const fit = useCallback(
     (id: string) => {
+      const { tiles, onChange } = latest.current
+      if (tiles.find((t) => t.id === id)?.fit !== undefined) return onChange(tiles.map((t) => (t.id === id ? { ...t, fit: true } : t)))
       const rows = contentRows(gridRef.current?.querySelector<HTMLElement>(`[data-tile-id="${CSS.escape(id)}"]`) ?? null)
       if (rows) resize(id, { rows })
     },
@@ -130,7 +168,8 @@ export default function FreeGrid<T extends FreeTile>({ tiles, onChange, children
     }
   }, [desktop, motionOn, dragId, held])
 
-  const startResize = (id: string, edge: Edge, side: 1 | -1) => (e: React.PointerEvent) => {
+  // The corner, pressed without dragging, opens the size menu instead.
+  const startResize = (id: string, edge: Edge, side: 1 | -1, onPress?: () => void) => (e: React.PointerEvent) => {
     const grid = gridRef.current
     if (e.button !== 0 || !grid) return
     e.preventDefault()
@@ -151,7 +190,7 @@ export default function FreeGrid<T extends FreeTile>({ tiles, onChange, children
       const rows = edge === 'x' ? undefined : roundRows(start.rows + (ev.clientY - from.y + window.scrollY - from.top) / rowHeight)
       if (`${cols} ${rows}` === last) return
       last = `${cols} ${rows}`
-      next = sizeTile(base, id, { cols, rows })
+      next = setHeight(sizeTile(base, id, { cols, rows }), id, rows)
       setSizing({ id, tiles: next })
     }
     const stop = (save: boolean) => () => {
@@ -163,6 +202,7 @@ export default function FreeGrid<T extends FreeTile>({ tiles, onChange, children
       document.documentElement.style.userSelect = ''
       setSizing(null)
       // What is on screen is what is saved.
+      if (save && next === base) onPress?.()
       if (save && next !== base) latest.current.onChange(drawnSizes(next, pack(next, { held: id })))
     }
     const onUp = stop(true)
@@ -209,6 +249,26 @@ export default function FreeGrid<T extends FreeTile>({ tiles, onChange, children
   useLayoutEffect(() => {
     if (dragId) follow(dragId)
   }, [tiles, dragId, follow])
+
+  // A panel also moves by its title bar, once the pointer has gone far enough to mean it.
+  const grabTitle = (id: string) => (e: React.PointerEvent) => {
+    const at = e.target as HTMLElement
+    if (e.button !== 0 || e.pointerType !== 'mouse' || !at.closest('header') || at.closest('a, button, input, select, textarea, label, [role]')) return
+    const down = e
+    const start = startDrag(id)
+    const onMove = (ev: PointerEvent) => {
+      if (Math.hypot(ev.clientX - down.clientX, ev.clientY - down.clientY) < 6) return
+      done()
+      window.getSelection()?.removeAllRanges()
+      start(down)
+    }
+    const done = () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', done)
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', done)
+  }
 
   const startDrag = (id: string) => (e: React.PointerEvent) => {
     if (e.button !== 0) return
@@ -276,7 +336,9 @@ export default function FreeGrid<T extends FreeTile>({ tiles, onChange, children
           dragging={dragId === tile.id}
           drag={dragId === tile.id ? { x: dragX, y: dragY } : undefined}
           onDragStart={startDrag(tile.id)}
-          onResizeStart={(edge, side) => startResize(tile.id, edge, side)}
+          onGrab={resizable ? grabTitle(tile.id) : undefined}
+          onResizeStart={(edge, side, onPress) => startResize(tile.id, edge, side, onPress)}
+          onReset={onReset}
           onMove={(to) => move(tile.id, to)}
           resize={resize}
           fit={fit}
@@ -287,6 +349,9 @@ export default function FreeGrid<T extends FreeTile>({ tiles, onChange, children
     </div>
   )
 }
+
+// A height someone chose replaces fitting the content.
+const setHeight = <T extends FreeTile>(tiles: T[], id: string, rows?: number) => (rows === undefined ? tiles : tiles.map((t) => (t.id === id && t.fit ? { ...t, fit: false } : t)))
 
 const place = (packed: Packed, id: string) => packed.tiles.find((t) => t.id === id)!
 
@@ -305,6 +370,31 @@ function contentRows(el: HTMLElement | null): number | null {
   return row > 0 ? Math.max(stretches ? 1 : 0, Math.ceil(((height + gap) / row) * ROW_STEP) / ROW_STEP) : null
 }
 
+export const menuItem = 'flex h-9 cursor-pointer items-center gap-2 rounded-[calc(var(--radius)*0.4)] px-2 text-[13px] outline-none data-[highlighted]:bg-surface-2'
+const sizeChip = 'flex h-9 flex-1 cursor-pointer items-center justify-center rounded-md px-2.5 text-xs outline-none data-[highlighted]:bg-surface-2'
+
+// The size part of a tile's menu. It stays open, so sizes can be tried one after another.
+export function SizeItems({ tile }: { tile: TileControls }) {
+  const pick = (run: () => void) => (e: Event) => {
+    e.preventDefault()
+    run()
+  }
+  return (
+    <>
+      <Menu.Label className="px-2 pt-1 pb-0.5 text-[11px] font-semibold tracking-wide text-muted uppercase">Size</Menu.Label>
+      <div className="flex gap-1 px-1 pb-1">
+        {SIZES.map((s) => (
+          <Menu.Item key={s.id} onSelect={pick(() => tile.resize({ cols: s.cols, rows: s.rows }))} className={cn(sizeChip, tile.cols === s.cols && tile.rows === s.rows && 'bg-[rgba(var(--accent-1-rgb),0.18)] text-accent-1')}>
+            {s.label}
+          </Menu.Item>
+        ))}
+      </div>
+      <Menu.Item onSelect={pick(() => tile.resize({ cols: COLUMNS }))} className={menuItem}>Fill the row</Menu.Item>
+      <Menu.Item onSelect={pick(tile.fit)} className={menuItem}>Fit to content</Menu.Item>
+    </>
+  )
+}
+
 interface TileFrameProps {
   tile: FreeTile
   index: number
@@ -318,16 +408,19 @@ interface TileFrameProps {
   dragging: boolean
   drag?: { x: MotionValue<number>; y: MotionValue<number> }
   onDragStart: (e: React.PointerEvent) => void
-  onResizeStart: (edge: Edge, side: 1 | -1) => (e: React.PointerEvent) => void
+  onGrab?: (e: React.PointerEvent) => void
+  onResizeStart: (edge: Edge, side: 1 | -1, onPress?: () => void) => (e: React.PointerEvent) => void
+  onReset?: () => void
   onMove: (to: number) => void
   resize: (id: string, size: { cols?: number; rows?: number }) => void
   fit: (id: string) => void
   children: React.ReactNode
 }
 
-function TileFrame({ tile, index, count, at, tabletAt, half, editing, resizable, sizing, dragging, drag, onDragStart, onResizeStart, onMove, resize, fit, children }: TileFrameProps) {
+function TileFrame({ tile, index, count, at, tabletAt, half, editing, resizable, sizing, dragging, drag, onDragStart, onGrab, onResizeStart, onReset, onMove, resize, fit, children }: TileFrameProps) {
   const { id, title, cols, rows } = tile
   const controls = useMemo<TileControls>(() => ({ cols, rows, resize: (size) => resize(id, size), fit: () => fit(id) }), [cols, rows, id, resize, fit])
+  const [menuOpen, setMenuOpen] = useState(false)
   // Against the right side of the page the edge you can move is the left one.
   const side = at.x > 0 && at.x + at.w >= COLUMNS * COL_STEP ? -1 : 1
 
@@ -339,16 +432,21 @@ function TileFrame({ tile, index, count, at, tabletAt, half, editing, resizable,
   }
   const sizeKey = (e: React.KeyboardEvent) => {
     const step = { ArrowLeft: { cols: cols - 1 }, ArrowRight: { cols: cols + 1 }, ArrowUp: { rows: rows - 0.25 }, ArrowDown: { rows: rows + 0.25 } }[e.key]
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      setMenuOpen(true)
+    }
     if (!step) return
     e.preventDefault()
     resize(id, step)
   }
-  const visible = sizing || editing ? 'opacity-100' : 'opacity-0 group-hover/handle:opacity-100'
+  const visible = sizing || editing || menuOpen ? 'opacity-100' : 'opacity-0 group-hover/handle:opacity-100'
   const bar = cn('rounded-full bg-accent-1 shadow transition-opacity duration-150', visible)
 
   return (
     <motion.div
       data-tile-id={id}
+      onPointerDown={onGrab}
       transition={{ type: 'spring', stiffness: 420, damping: 36 }}
       style={{
         ...({ '--col': line(at.x, at.w), '--row': line(at.y, at.h), '--col-md': line(tabletAt.x, tabletAt.w), '--row-md': line(tabletAt.y, tabletAt.h) } as React.CSSProperties),
@@ -358,7 +456,7 @@ function TileFrame({ tile, index, count, at, tabletAt, half, editing, resizable,
       className={cn(
         'relative min-w-0 md:min-h-0 md:pb-[var(--gap)] md:[grid-column:var(--col-md)] md:[grid-row:var(--row-md)] lg:[grid-column:var(--col)] lg:[grid-row:var(--row)]',
         half ? 'col-span-1' : 'col-span-2',
-        phoneFloor(rows),
+        !tile.fit && phoneFloor(rows),
         dragging && 'pointer-events-none [&>*]:shadow-2xl',
         editing && !dragging && !sizing && 'animate-[glass-wiggle_0.35s_ease-in-out_infinite_alternate]'
       )}
@@ -399,13 +497,27 @@ function TileFrame({ tile, index, count, at, tabletAt, half, editing, resizable,
             type="button"
             data-resize="both"
             tabIndex={editing ? 0 : -1}
-            aria-label={`Size of ${title}, ${cols} of ${COLUMNS} columns, ${rows} rows. Drag, or use arrow keys.`}
-            onPointerDown={onResizeStart('xy', side)}
+            aria-label={`Size of ${title}, ${cols} of ${COLUMNS} columns, ${rows} rows. Drag, use arrow keys, or press for sizes.`}
+            onPointerDown={onResizeStart('xy', side, () => setMenuOpen(true))}
             onKeyDown={sizeKey}
             className={cn('group/handle absolute bottom-[calc(var(--gap)-0.25rem)] z-20 hidden h-6 w-6 touch-none items-end lg:flex', side === 1 ? '-right-1 cursor-nwse-resize justify-end' : '-left-1 cursor-nesw-resize justify-start')}
           >
             <span className={cn('h-4 w-4 border-accent-1 transition-opacity duration-150 group-focus-visible/handle:opacity-100', visible, side === 1 ? 'rounded-br-[calc(var(--radius)*0.9)] border-r-[3px] border-b-[3px]' : 'rounded-bl-[calc(var(--radius)*0.9)] border-b-[3px] border-l-[3px]')} />
           </button>
+          <Menu.Root open={menuOpen} onOpenChange={setMenuOpen}>
+            <Menu.Trigger asChild>
+              <span aria-hidden className={cn('pointer-events-none absolute bottom-[var(--gap)] h-px w-px', side === 1 ? 'right-0' : 'left-0')} />
+            </Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Content align={side === 1 ? 'end' : 'start'} sideOffset={6} className="glass-sheet z-50 min-w-52 rounded-[calc(var(--radius)*0.6)] border border-border p-1 text-foreground shadow-lg">
+                <SizeItems tile={controls} />
+                <Menu.Separator className="my-1 h-px bg-border" />
+                {index > 0 && <Menu.Item onSelect={() => onMove(index - 1)} className={menuItem}>Move earlier</Menu.Item>}
+                {index < count - 1 && <Menu.Item onSelect={() => onMove(index + 1)} className={menuItem}>Move later</Menu.Item>}
+                {onReset && <Menu.Item onSelect={onReset} className={menuItem}>Reset this page</Menu.Item>}
+              </Menu.Content>
+            </Menu.Portal>
+          </Menu.Root>
         </>
       )}
     </motion.div>

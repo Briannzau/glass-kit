@@ -36,6 +36,8 @@ export * as Icons from './components/icons'
 
 export * from './widgets/layout'
 export * from './widgets/pack'
+export * from './widgets/panels'
+export { default as PanelGrid, type GridPanel } from './widgets/PanelGrid'
 export { default as FreeGrid, SIZES, useTile, type FreeTile, type TileControls } from './widgets/FreeGrid'
 export * from './widgets/registry'
 export { WidgetDataProvider, useWidgetData, WidgetRegistryProvider, useWidgetRegistry } from './widgets/context'

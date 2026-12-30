@@ -4,12 +4,13 @@
 // question, then detail), plus the same data as editable widgets in a WidgetGrid.
 import Shell from '@/components/Shell'
 import { BarChart, Funnel, Gauge, Meter, Scatter, SegmentedBar, TrendChart } from '@/glass/viz/charts'
-import { DashGrid, KpiStrip, PageHeader, Panel, RowList } from '@/glass/viz/patterns'
+import { KpiStrip, PageHeader, Panel, RowList } from '@/glass/viz/patterns'
 import { vizSample, VIZ_SAMPLE_LABEL } from '@/glass/viz/sample'
 import { breakdownWidget, funnelWidget, metricWidget, progressSetWidget, scatterWidget, trendWidget } from '@/glass/viz/widgets'
 import { instance } from '@/glass/widgets/layout'
 import { createWidgetRegistry } from '@/glass/widgets/registry'
 import { WidgetRegistryProvider } from '@/glass/widgets/context'
+import PanelGrid from '@/glass/widgets/PanelGrid'
 import WidgetGrid from '@/glass/widgets/WidgetGrid'
 
 const data = vizSample()
@@ -43,35 +44,53 @@ export default function Charts() {
     <Shell title="Charts" subtitle={`A full report page, then the same numbers as tiles you can move · ${VIZ_SAMPLE_LABEL}`}>
       <div className="space-y-[var(--gap)]">
         <KpiStrip items={data.kpis} />
-        <DashGrid>
-          <Panel title="Revenue" span={8} action={<span className="text-xs text-muted">Last 12 months</span>} bodyClassName="flex min-h-72 flex-col">
-            <TrendChart series={data.revenue.series} format={data.revenue.format} target={data.revenue.target} label="Revenue, last 12 months" />
-          </Panel>
-          <Panel title="Quarter target" span={4} bodyClassName="flex flex-col items-center justify-center gap-4">
-            <Gauge value={data.winRate.value} max={data.winRate.max!} label="Quarter to date" format={data.winRate.format} caption={data.winRate.caption} />
-          </Panel>
-          <Panel title="Pipeline by source" span={4} seeAll={{ href: '#', label: 'See all sources' }}>
-            <BarChart data={data.pipelineBySource.parts.map((p) => ({ label: p.label, value: p.value }))} format={data.pipelineBySource.format} label="Pipeline by source" />
-          </Panel>
-          <Panel title="Conversion" span={4}>
-            <Funnel stages={data.funnel.stages} label="Conversion by stage" />
-          </Panel>
-          <Panel title="Accounts at risk" span={4} seeAll={{ href: '#', label: 'See all 12' }}>
-            <RowList rows={data.risks} />
-          </Panel>
-          <Panel title="Share of pipeline" span={6}>
-            <SegmentedBar parts={data.pipelineBySource.parts} format={data.pipelineBySource.format} label="Share of pipeline" />
-          </Panel>
-          <Panel title="Quota by team" span={6} bodyClassName="space-y-3">
-            {data.quota.items.map((q) => <Meter key={q.label} {...q} format={data.quota.format} goodWhen="up" />)}
-          </Panel>
-          <Panel title="Accounts: size vs health" span={6} bodyClassName="flex min-h-72 flex-col">
-            <Scatter {...data.accounts} label="Accounts by size and health" />
-          </Panel>
-          <Panel title="Activity by month" span={6} bodyClassName="flex min-h-72 flex-col">
-            <BarChart data={data.activity.series[0].points.map((p, i) => ({ label: p.x, value: data.activity.series.map((s) => s.points[i].y) }))} series={data.activity.series.map((s) => s.name)} label="Activity by month" />
-          </Panel>
-        </DashGrid>
+        <PanelGrid storageKey="glass.charts-page.v1" panels={[
+          { id: 'revenue', title: 'Revenue', cols: 8, rows: 2.25, content: (
+            <Panel title="Revenue" action={<span className="text-xs text-muted">Last 12 months</span>} bodyClassName="flex max-md:min-h-72 flex-col">
+              <TrendChart series={data.revenue.series} format={data.revenue.format} target={data.revenue.target} label="Revenue, last 12 months" />
+            </Panel>
+          ) },
+          { id: 'quarter-target', title: 'Quarter target', cols: 4, content: (
+            <Panel title="Quarter target" bodyClassName="flex flex-col items-center justify-center gap-4">
+              <Gauge value={data.winRate.value} max={data.winRate.max!} label="Quarter to date" format={data.winRate.format} caption={data.winRate.caption} />
+            </Panel>
+          ) },
+          { id: 'pipeline-by-source', title: 'Pipeline by source', cols: 4, content: (
+            <Panel title="Pipeline by source" seeAll={{ href: '#', label: 'See all sources' }}>
+              <BarChart data={data.pipelineBySource.parts.map((p) => ({ label: p.label, value: p.value }))} format={data.pipelineBySource.format} label="Pipeline by source" />
+            </Panel>
+          ) },
+          { id: 'conversion', title: 'Conversion', cols: 4, content: (
+            <Panel title="Conversion">
+              <Funnel stages={data.funnel.stages} label="Conversion by stage" />
+            </Panel>
+          ) },
+          { id: 'accounts-at-risk', title: 'Accounts at risk', cols: 4, content: (
+            <Panel title="Accounts at risk" seeAll={{ href: '#', label: 'See all 12' }}>
+              <RowList rows={data.risks} />
+            </Panel>
+          ) },
+          { id: 'share-of-pipeline', title: 'Share of pipeline', cols: 6, content: (
+            <Panel title="Share of pipeline">
+              <SegmentedBar parts={data.pipelineBySource.parts} format={data.pipelineBySource.format} label="Share of pipeline" />
+            </Panel>
+          ) },
+          { id: 'quota-by-team', title: 'Quota by team', cols: 6, content: (
+            <Panel title="Quota by team" bodyClassName="space-y-3">
+              {data.quota.items.map((q) => <Meter key={q.label} {...q} format={data.quota.format} goodWhen="up" />)}
+            </Panel>
+          ) },
+          { id: 'accounts-size-vs-health', title: 'Accounts: size vs health', cols: 6, rows: 2.25, content: (
+            <Panel title="Accounts: size vs health" bodyClassName="flex max-md:min-h-72 flex-col">
+              <Scatter {...data.accounts} label="Accounts by size and health" />
+            </Panel>
+          ) },
+          { id: 'activity-by-month', title: 'Activity by month', cols: 6, rows: 2.25, content: (
+            <Panel title="Activity by month" bodyClassName="flex max-md:min-h-72 flex-col">
+              <BarChart data={data.activity.series[0].points.map((p, i) => ({ label: p.x, value: data.activity.series.map((s) => s.points[i].y) }))} series={data.activity.series.map((s) => s.name)} label="Activity by month" />
+            </Panel>
+          ) },
+        ]} />
       </div>
       <div className="mt-[calc(var(--gap)*2)]" />
       <WidgetRegistryProvider registry={registry}>
