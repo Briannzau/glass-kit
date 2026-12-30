@@ -2,7 +2,15 @@
 
 ## Unreleased
 
+**New**
+
+- **Free sizing for tiles:** drag any edge or corner of a tile in `WidgetGrid`, or pick Small, Medium, Large, Fill the row or Fit to content. Neighbors give or take the room, and the page never shows an empty space. Every layout change can be undone.
+- **`FreeGrid`** brings the same grid to any page made of panels, without the widget registry. `pack()` is the layout on its own, with no React.
+
 **Improved**
+
+- Built-in widgets adapt to short and tall tiles, and content that doesn't fit scrolls inside its tile.
+- `Cols` and `Rows` are plain numbers now, so `COLS`, `ROWS` and `snapCols` are gone. Saved layouts keep working.
 
 - **Immersive light mode:** every light theme now sets its white glass over a deep, saturated ground, and the 3D scenes glow with true shadows and bright highlights. New CSS variables: `--ground` and `--glow-1-rgb` to `--glow-3-rgb`. `LiveBackground` with `light` gets the same treatment.
 - Mono and Paper have retuned light colors: neutral silver, and warm terracotta.

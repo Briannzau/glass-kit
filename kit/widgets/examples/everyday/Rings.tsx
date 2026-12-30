@@ -4,6 +4,7 @@
 import { motion } from 'motion/react'
 import { useId } from 'react'
 import { useEnter } from '../../../components/theme/ThemeProvider'
+import { cn } from '../../../lib/cn'
 import type { WidgetProps } from '../../registry'
 import WidgetCard, { Empty } from '../../WidgetCard'
 import { define, formatter, type ExampleOptions } from '../shared'
@@ -34,17 +35,17 @@ function Ring({ i, share }: { i: number; share: number }) {
   )
 }
 
-function RingsWidget({ title, data, menu }: WidgetProps<RingsData>) {
+function RingsWidget({ instance, title, data, menu }: WidgetProps<RingsData>) {
   const rings = data.rings.slice(0, 3)
   const format = formatter()
   if (rings.length === 0) return <WidgetCard title={title} menu={menu}><Empty>No goals yet</Empty></WidgetCard>
   return (
     <WidgetCard title={title} menu={menu} bodyClassName="@container pt-0">
-      <div className="flex h-full flex-col items-center justify-between gap-3 @sm:flex-row @sm:justify-center @sm:gap-8">
-        <svg viewBox="0 0 140 140" className="min-h-0 w-full max-w-44 flex-1 -rotate-90 @sm:h-full @sm:flex-none" role="img" aria-label={rings.map((r) => `${r.label}: ${format(r.value)} of ${format(r.target)} ${r.unit}`).join(', ')}>
+      <div className={cn('flex h-full items-center gap-3', instance.rows < 1.5 ? 'justify-start gap-4' : 'flex-col justify-between @sm:flex-row @sm:justify-center @sm:gap-8')}>
+        <svg viewBox="0 0 140 140" className={cn('-rotate-90', instance.rows < 1.5 ? 'h-full w-auto shrink-0' : 'min-h-0 w-full max-w-44 flex-1 @sm:h-full @sm:max-w-[45%] @sm:flex-none')} role="img" aria-label={rings.map((r) => `${r.label}: ${format(r.value)} of ${format(r.target)} ${r.unit}`).join(', ')}>
           {rings.map((r, i) => <Ring key={r.label} i={i} share={r.target > 0 ? r.value / r.target : 0} />)}
         </svg>
-        <ul className="flex w-full justify-between gap-2 @sm:w-auto @sm:flex-col @max-[13rem]:flex-col">
+        <ul className={cn('flex justify-between', instance.rows < 1.5 ? 'min-w-0 flex-1 flex-col gap-0 [&>li]:flex [&>li]:justify-between' : 'w-full gap-2 @sm:w-auto @sm:flex-col @max-[13rem]:flex-col')}>
           {rings.map((r, i) => (
             <li key={r.label} className="min-w-0 @max-[13rem]:flex @max-[13rem]:justify-between">
               <span className="flex items-center gap-1.5 text-xs text-muted"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: `var(--accent-${i + 1})` }} />{r.label}</span>

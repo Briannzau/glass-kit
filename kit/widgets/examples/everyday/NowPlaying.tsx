@@ -48,15 +48,16 @@ function NowPlayingWidget({ instance, title, data, menu }: WidgetProps<NowPlayin
 
   if (!track) return <WidgetCard title={title} menu={menu}><Empty>Nothing playing</Empty></WidgetCard>
   const done = at / track.seconds
-  const small = instance.variant === 'compact'
+  const short = instance.rows < 1.6
+  const small = instance.variant === 'compact' || short
   return (
     <WidgetCard title={title} menu={menu} bodyClassName="@container pt-0">
       <Cover seed={index} image={track.image} className="absolute inset-0 -z-10 h-full w-full scale-125 opacity-20 blur-3xl" />
-      <div className="flex h-full items-center gap-4 @max-xs:flex-col @max-xs:items-stretch">
-        <Cover seed={index} image={track.image} className={cn('aspect-square shrink-0 rounded-[calc(var(--radius)*0.7)] shadow-lg', small ? 'h-20' : 'w-[38%] max-w-52 @max-xs:w-full @max-xs:max-w-none')} />
-        <div className="flex min-w-0 flex-1 flex-col justify-center gap-2">
+      <div className={cn('flex h-full items-center gap-4', !short && '@max-xs:flex-col @max-xs:items-stretch')}>
+        <Cover seed={index} image={track.image} className={cn('aspect-square shrink-0 rounded-[calc(var(--radius)*0.7)] shadow-lg', short ? 'h-full max-h-20 max-w-[30%] object-cover' : small ? 'h-20' : 'w-[38%] max-w-52 @max-xs:w-full @max-xs:max-w-none')} />
+        <div className={cn('flex min-w-0 flex-1 flex-col justify-center', short ? 'gap-0.5' : 'gap-2')}>
           <div className="min-w-0">
-            <p className="truncate text-lg font-semibold tracking-tight">{track.title}</p>
+            <p className={cn('truncate font-semibold tracking-tight', short ? 'text-sm' : 'text-lg')}>{track.title}</p>
             <p className="truncate text-[13px] text-muted">{track.artist}</p>
           </div>
           {!small && (

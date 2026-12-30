@@ -1,10 +1,11 @@
 // A dashboard layout: an ordered list of widget instances on a 12-column grid.
 // Pure functions, no React: safe to run on a server to validate saved layouts.
 
-export type Cols = 3 | 4 | 5 | 6 | 8 | 12
-export type Rows = 1 | 2 | 3
-export const COLS: readonly Cols[] = [3, 4, 5, 6, 8, 12]
-export const ROWS: readonly Rows[] = [1, 2, 3]
+import { COLUMNS, drawnSizes, MAX_ROWS, MIN_COLS, MIN_ROWS, pack, roundCols, roundRows, sizeTile } from './pack'
+
+// Any size from 2 to 12 columns and half a row to 8 rows. Where tiles land is pack()'s job.
+export type Cols = number
+export type Rows = number
 export const MAX_WIDGETS = 24
 
 export type OptionValue = string | number | boolean
@@ -38,7 +39,7 @@ export type Audience = 'full' | 'restricted'
 
 export const instance = (id: string, type: string, variant: string, cols: Cols, rows: Rows, options: WidgetInstance['options'] = {}): WidgetInstance => ({ id, type, variant, cols, rows, options })
 
-export const snapCols = (want: number): Cols => COLS.reduce((best, c) => (Math.abs(c - want) < Math.abs(best - want) ? c : best), COLS[0])
+const inRange = (n: unknown, lo: number, hi: number): n is number => typeof n === 'number' && n >= lo && n <= hi
 
 // Anything read from storage goes through here: unknown types, bad variants, odd sizes and
 // junk options are dropped or repaired instead of breaking the page.
@@ -59,8 +60,8 @@ export function normalizeWidgetPrefs(input: unknown, catalog: LayoutCatalog, fal
             id: i.id.slice(0, 64),
             type: i.type,
             variant: variants.includes(i.variant) ? i.variant : variants[0],
-            cols: COLS.includes(i.cols) ? i.cols : 4,
-            rows: ROWS.includes(i.rows) ? i.rows : 2,
+            cols: inRange(i.cols, MIN_COLS, COLUMNS) ? roundCols(i.cols) : 4,
+            rows: inRange(i.rows, MIN_ROWS, MAX_ROWS) ? roundRows(i.rows) : 2,
             options: Object.fromEntries(
               Object.entries(i.options ?? {})
                 .filter(([, v]) => ['string', 'number', 'boolean'].includes(typeof v))
@@ -103,11 +104,9 @@ export function moveWidget(prefs: WidgetPrefs, id: string, to: number): WidgetPr
   return { ...prefs, layout }
 }
 
+// Sizes a tile and lets its neighbors give or take the room, exactly as dragging its edge does.
 export function resizeWidget(prefs: WidgetPrefs, id: string, size: { cols?: number; rows?: number }): WidgetPrefs {
-  return {
-    ...prefs,
-    layout: prefs.layout.map((w) =>
-      w.id === id ? { ...w, cols: size.cols === undefined ? w.cols : snapCols(size.cols), rows: size.rows === undefined ? w.rows : (Math.max(1, Math.min(3, Math.round(size.rows))) as Rows) } : w
-    ),
-  }
+  if (!prefs.layout.some((w) => w.id === id)) return prefs
+  const sized = sizeTile(prefs.layout, id, size)
+  return { ...prefs, layout: drawnSizes(sized, pack(sized, { held: id })) }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addWidget, COLS, instance, moveWidget, normalizeWidgetPrefs, removeWidget, resizeWidget, snapCols, updateWidget, MAX_WIDGETS, type WidgetPrefs } from './layout'
+import { addWidget, instance, moveWidget, normalizeWidgetPrefs, removeWidget, resizeWidget, updateWidget, MAX_WIDGETS, type WidgetPrefs } from './layout'
 import { createWidgetRegistry, validateWidget, type WidgetDefinition } from './registry'
 import { EXAMPLE_LAYOUT, registerExamples } from './examples'
 
@@ -29,7 +29,7 @@ describe('widget registry', () => {
     expect(validateWidget(def('ok'))).toEqual([])
     expect(validateWidget(def('Bad Id')).length).toBeGreaterThan(0)
     expect(validateWidget(def('x', { variants: [] })).length).toBeGreaterThan(0)
-    expect(validateWidget(def('x', { defaultSize: { cols: 7 as never, rows: 2 } })).length).toBeGreaterThan(0)
+    expect(validateWidget(def('x', { defaultSize: { cols: 13, rows: 2 } })).length).toBeGreaterThan(0)
     expect(validateWidget(def('x', { defaultVariant: 'zzz' })).length).toBeGreaterThan(0)
     expect(() => createWidgetRegistry().register(def('Bad Id'))).toThrow(/lowercase/)
   })
@@ -66,7 +66,7 @@ describe('layout', () => {
   })
 
   it('repairs bad tiles and drops unknown ones', () => {
-    const p = normalizeWidgetPrefs({ version: 1, layout: [{ id: 'x', type: 'notes', variant: 'nope', cols: 7, rows: 9, options: { limit: 3, evil: { a: 1 } } }, { id: 'y', type: 'gone', variant: 'a', cols: 4, rows: 2 }, { id: 'x', type: 'notes', variant: 'a', cols: 4, rows: 2 }] }, r, fallback)
+    const p = normalizeWidgetPrefs({ version: 1, layout: [{ id: 'x', type: 'notes', variant: 'nope', cols: 40, rows: 99, options: { limit: 3, evil: { a: 1 } } }, { id: 'y', type: 'gone', variant: 'a', cols: 4, rows: 2 }, { id: 'x', type: 'notes', variant: 'a', cols: 4, rows: 2 }] }, r, fallback)
     expect(p.layout).toEqual([{ id: 'x', type: 'notes', variant: 'a', cols: 4, rows: 2, options: { limit: 3 } }])
   })
 
@@ -97,16 +97,14 @@ describe('layout', () => {
     expect(moveWidget(p, 'notes', 99).layout.map((w) => w.id)).toEqual(['secrets', 'notes'])
     expect(moveWidget(p, 'notes', 0)).toBe(p)
     expect(moveWidget(p, 'missing', 1)).toBe(p)
-    expect(resizeWidget(p, 'notes', { cols: 7, rows: 5 }).layout[0]).toMatchObject({ cols: 6, rows: 3 })
+    expect(resizeWidget(p, 'notes', { cols: 7.4, rows: 2.5 }).layout[0]).toMatchObject({ cols: 7.5, rows: 2.5 })
+    expect(resizeWidget(p, 'missing', { cols: 7 })).toBe(p)
     expect(updateWidget(p, { ...p.layout[0], variant: 'b' }).layout[0].variant).toBe('b')
     expect(removeWidget(p, 'notes').layout.map((w) => w.id)).toEqual(['secrets'])
   })
 
-  it('snaps any width to an allowed span', () => {
-    expect(snapCols(1)).toBe(3)
-    expect(snapCols(7)).toBe(6)
-    expect(snapCols(10)).toBe(8)
-    expect(snapCols(40)).toBe(12)
-    for (const c of COLS) expect(snapCols(c)).toBe(c)
+  it('keeps free sizes from a saved layout', () => {
+    const p = normalizeWidgetPrefs({ version: 1, layout: [{ id: 'x', type: 'notes', variant: 'a', cols: 7.52, rows: 2.24 }] }, r, fallback)
+    expect(p.layout[0]).toMatchObject({ cols: 7.5, rows: 2.25 })
   })
 })

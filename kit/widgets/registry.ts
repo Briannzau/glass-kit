@@ -2,7 +2,8 @@
 // its data comes from (a `useData()` hook or a static `data` value). The grid, the "..." menu,
 // the Add tile sheet and the Studio previews all read from here.
 import type React from 'react'
-import { COLS, ROWS, type Cols, type LayoutCatalog, type OptionValue, type Rows, type WidgetInstance } from './layout'
+import { type Cols, type LayoutCatalog, type OptionValue, type Rows, type WidgetInstance } from './layout'
+import { COLUMNS, MAX_ROWS, MIN_COLS, MIN_ROWS } from './pack'
 
 export interface VariantDef {
   id: string
@@ -63,7 +64,8 @@ export function validateWidget(def: Pick<WidgetDefinition<never>, 'id' | 'title'
   if (!def.title) errors.push('title is required')
   if (!Array.isArray(def.variants) || def.variants.length === 0) errors.push('at least one variant is required')
   if (def.defaultVariant && !def.variants?.some((v) => v.id === def.defaultVariant)) errors.push(`defaultVariant "${def.defaultVariant}" is not a variant`)
-  if (!COLS.includes(def.defaultSize?.cols) || !ROWS.includes(def.defaultSize?.rows)) errors.push(`defaultSize must use cols ${COLS.join('/')} and rows ${ROWS.join('/')}`)
+  const { cols, rows } = def.defaultSize ?? {}
+  if (!(cols >= MIN_COLS && cols <= COLUMNS) || !(rows >= MIN_ROWS && rows <= MAX_ROWS)) errors.push(`defaultSize must be ${MIN_COLS} to ${COLUMNS} cols and ${MIN_ROWS} to ${MAX_ROWS} rows`)
   if (typeof def.Component !== 'function' && typeof def.Component !== 'object') errors.push('Component is required')
   return errors
 }

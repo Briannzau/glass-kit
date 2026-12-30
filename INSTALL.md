@@ -52,7 +52,7 @@ Tailwind v4 must already be set up (`@tailwindcss/postcss` for Next, `@tailwindc
 
 Replace the starter rules create-next-app puts in `globals.css` (`:root` colors, `@theme inline`, `body`): the kit defines those. `glass.css` declares `@source ".."`, so Tailwind scans the kit even if `src/glass` is gitignored.
 
-Tile widths must be 3, 4, 5, 6, 8 or 12 columns (TypeScript enforces it).
+Tiles can be any size from 2 to 12 columns and half a row to 8 rows tall. Space left over goes to their neighbors, so the page never shows a gap.
 
 `src/app/layout.tsx`:
 

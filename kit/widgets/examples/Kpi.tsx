@@ -76,11 +76,11 @@ function KpiWidget({ instance, title, data: kpi, menu }: WidgetProps<KpiData | n
           {kpi.detail && <span className={cn('block truncate text-xs', TONE_TEXT[tone])}>{kpi.detail}</span>}
         </>
       )}
-      <div className="mt-auto pt-2">
+      <div className={cn(instance.variant === 'card-progress' ? 'mt-auto pt-2' : 'relative mt-2 min-h-9 flex-1 md:min-h-0')}>
         {instance.variant === 'card-progress' && kpi.progress != null ? (
           <Progress percent={kpi.progress} tone={tone === 'negative' ? 'urgent' : tone === 'warning' ? 'warning' : 'neutral'} label={`${kpi.label}: ${kpi.progress}%`} />
         ) : (
-          <Sparkline values={kpi.series ?? []} tone={SPARK[tone]} label={`${kpi.label} trend`} />
+          <Sparkline values={kpi.series ?? []} tone={SPARK[tone]} label={`${kpi.label} trend`} className="absolute inset-0 h-full" />
         )}
       </div>
     </WidgetCard>

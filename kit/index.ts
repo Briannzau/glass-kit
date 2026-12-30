@@ -35,6 +35,8 @@ export { Table, Th, Td } from './components/ui/Table'
 export * as Icons from './components/icons'
 
 export * from './widgets/layout'
+export * from './widgets/pack'
+export { default as FreeGrid, SIZES, useTile, type FreeTile, type TileControls } from './widgets/FreeGrid'
 export * from './widgets/registry'
 export { WidgetDataProvider, useWidgetData, WidgetRegistryProvider, useWidgetRegistry } from './widgets/context'
 export { default as WidgetCard, WidgetMenu, Empty, WidgetSkeleton } from './widgets/WidgetCard'

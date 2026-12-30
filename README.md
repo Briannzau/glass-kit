@@ -31,7 +31,7 @@ npx github:Briannzau/glass-kit add backgrounds
 
 - **Nine live 3D backgrounds.** Flowing waves, Silk, Liquid chrome, Fluted glass, Horizon, Aurora, Strands, Galaxy and Tide. They take your colors, answer the pointer, and pause off screen. Written from scratch in WebGL2, no 3D library.
 - **13 themes, each in light and dark.** Text contrast is checked in code, and chart colors stay apart for color-blind readers.
-- **Dashboards people make their own.** Drag, resize and add tiles, by mouse, touch or keyboard. Layouts save to the browser or to your backend.
+- **Dashboards people make their own.** Drag any edge to size a tile and its neighbors make room, so there is never an empty space. Move, add and undo, by mouse, touch or keyboard. Layouts save to the browser or to your backend.
 - **Charts and widgets.** Trends, bars, gauges, funnels, calendars, now playing, weather and more. Give them plain data.
 - **An Appearance page for your users.** Theme, background, panels, motion and type, in one component.
 - **No flash.** The saved theme paints before the page shows.

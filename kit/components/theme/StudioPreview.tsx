@@ -55,7 +55,7 @@ export function WidgetVariantGallery({ registry }: { registry: ReturnType<typeof
             <li key={def.id} className="space-y-2">
               <p className="text-[13px] font-medium">{def.title}</p>
               <Segmented label={`${def.title} style`} value={current} onChange={(v) => setPicked((p) => ({ ...p, [def.id]: v }))} options={def.variants.map((v) => ({ value: v.id, label: v.label }))} className="flex-wrap" />
-              <Live registry={registry} type={def.id} variant={current} className={def.defaultSize.rows === 1 ? 'h-36' : 'h-72'} />
+              <Live registry={registry} type={def.id} variant={current} className={def.defaultSize.rows < 1.5 ? 'h-36' : 'h-72'} />
             </li>
           )
         })}

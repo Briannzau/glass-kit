@@ -48,7 +48,7 @@ function MetricWidget({ instance, title, data, menu }: WidgetProps<MetricData | 
   }
   return (
     <WidgetCard menu={menu} title={<span className="font-medium text-muted">{data.label}</span>} bodyClassName="flex min-h-0 flex-col justify-end pt-0">
-      <Stat {...data} hideLabel trend={instance.variant === 'stat' ? undefined : data.trend} size={instance.rows > 1 ? 'hero' : 'md'} trendPlacement={instance.rows > 1 ? 'below' : 'compact'} />
+      <Stat {...data} hideLabel trend={instance.variant === 'stat' ? undefined : data.trend} size={instance.rows >= 1.5 ? 'hero' : 'md'} trendPlacement={instance.rows >= 1.5 ? 'below' : 'compact'} />
     </WidgetCard>
   )
 }
@@ -74,7 +74,7 @@ function TrendWidget({ instance, title, data, menu }: WidgetProps<TrendData | nu
   const main = data.series.filter((s) => !s.muted)
   return (
     <WidgetCard title={title} menu={menu} action={action} bodyClassName={body}>
-      {data.headline && instance.rows > 1 && <Headline {...data.headline} format={data.format} />}
+      {data.headline && instance.rows >= 1.5 && <Headline {...data.headline} format={data.format} />}
       {instance.variant === 'bars' ? (
         <BarChart data={main[0].points.map((p) => ({ label: p.x, value: main.length > 1 ? main.map((s) => s.points.find((q) => q.x === p.x)?.y ?? 0) : p.y }))} series={main.length > 1 ? main.map((s) => s.name) : undefined} orientation="vertical" highlight="last" format={data.format} limit={data.target?.value} minHeight={96} label={title} />
       ) : (
@@ -103,12 +103,12 @@ export interface BreakdownData {
 
 function BreakdownWidget({ instance, title, data, menu }: WidgetProps<BreakdownData | null>) {
   if (!data || !data.parts.length) return <WidgetCard title={title} menu={menu}><Empty>Nothing to break down yet</Empty></WidgetCard>
-  const top = data.top ?? (instance.rows > 2 ? 8 : instance.rows > 1 ? 5 : 2)
+  const top = data.top ?? (instance.rows >= 2.5 ? 8 : instance.rows >= 1.5 ? 5 : 2)
   const sorted = [...data.parts].sort((a, b) => b.value - a.value)
   const action = data.range ? <span className="text-xs text-muted">{data.range}</span> : null
   return (
     <WidgetCard title={title} menu={menu} action={action} bodyClassName={body}>
-      {data.headline && instance.rows > 1 && <Headline {...data.headline} format={data.format} />}
+      {data.headline && instance.rows >= 1.5 && <Headline {...data.headline} format={data.format} />}
       {instance.variant === 'segmented' ? (
         <SegmentedBar parts={sorted} format={data.format} label={title} />
       ) : instance.variant === 'columns' ? (
