@@ -11,6 +11,7 @@
 **Improved**
 
 - Pages balance themselves better: panels end level where that leaves less empty space inside them, and a panel that fits its content is never cut to line up with a neighbor.
+- Whatever follows a `FreeGrid` or `PanelGrid` keeps the page's own spacing.
 - Built-in widgets adapt to short and tall tiles, and content that doesn't fit scrolls inside its tile.
 - `Cols` and `Rows` are plain numbers now, so `COLS`, `ROWS` and `snapCols` are gone. Saved layouts keep working.
 

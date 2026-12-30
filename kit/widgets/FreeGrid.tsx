@@ -313,39 +313,42 @@ export default function FreeGrid<T extends FreeTile>({ tiles, onChange, children
   }
 
   return (
-    // Tiles carry the gap below them, so heights can move in fine steps; the last gap is taken back here.
-    <div
-      ref={gridRef}
-      className={cn(
-        'relative grid grid-cols-2 gap-[calc(var(--gap)*0.7)] md:mb-[calc(var(--gap)*-1)] md:auto-rows-[calc((9.5rem+var(--gap))/16)] md:grid-cols-12 md:gap-x-[var(--gap)] md:gap-y-0 lg:grid-cols-24',
-        className
-      )}
-    >
-      {shown.map((tile, index) => (
-        <TileFrame
-          key={tile.id}
-          tile={drawn.get(tile.id) ?? tile}
-          index={index}
-          count={shown.length}
-          at={place(desktop, tile.id)}
-          tabletAt={place(tablet, tile.id)}
-          half={pairs.has(tile.id)}
-          editing={editing}
-          resizable={resizable}
-          sizing={held === tile.id}
-          dragging={dragId === tile.id}
-          drag={dragId === tile.id ? { x: dragX, y: dragY } : undefined}
-          onDragStart={startDrag(tile.id)}
-          onGrab={resizable ? grabTitle(tile.id) : undefined}
-          onResizeStart={(edge, side, onPress) => startResize(tile.id, edge, side, onPress)}
-          onReset={onReset}
-          onMove={(to) => move(tile.id, to)}
-          resize={resize}
-          fit={fit}
-        >
-          {children(drawn.get(tile.id) ?? tile, index)}
-        </TileFrame>
-      ))}
+    // Tiles carry the gap below them, so heights can move in fine steps; the last gap is taken back here,
+    // inside its own box so whatever follows on the page keeps its spacing.
+    <div className="flow-root">
+      <div
+        ref={gridRef}
+        className={cn(
+          'relative grid grid-cols-2 gap-[calc(var(--gap)*0.7)] md:mb-[calc(var(--gap)*-1)] md:auto-rows-[calc((9.5rem+var(--gap))/16)] md:grid-cols-12 md:gap-x-[var(--gap)] md:gap-y-0 lg:grid-cols-24',
+          className
+        )}
+      >
+        {shown.map((tile, index) => (
+          <TileFrame
+            key={tile.id}
+            tile={drawn.get(tile.id) ?? tile}
+            index={index}
+            count={shown.length}
+            at={place(desktop, tile.id)}
+            tabletAt={place(tablet, tile.id)}
+            half={pairs.has(tile.id)}
+            editing={editing}
+            resizable={resizable}
+            sizing={held === tile.id}
+            dragging={dragId === tile.id}
+            drag={dragId === tile.id ? { x: dragX, y: dragY } : undefined}
+            onDragStart={startDrag(tile.id)}
+            onGrab={resizable ? grabTitle(tile.id) : undefined}
+            onResizeStart={(edge, side, onPress) => startResize(tile.id, edge, side, onPress)}
+            onReset={onReset}
+            onMove={(to) => move(tile.id, to)}
+            resize={resize}
+            fit={fit}
+          >
+            {children(drawn.get(tile.id) ?? tile, index)}
+          </TileFrame>
+        ))}
+      </div>
     </div>
   )
 }
