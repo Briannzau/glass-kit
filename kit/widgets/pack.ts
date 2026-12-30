@@ -19,6 +19,8 @@ export interface Sized {
   id: string
   cols: number
   rows: number
+  // The height is what the content needs, so lining up with a neighbor never cuts it.
+  fit?: boolean
 }
 
 // A tile on the page, in steps: x and w in half columns, y and h in sixteenths of a row.
@@ -51,7 +53,7 @@ const SQUEEZE = 0.8
 // Under the tile being sized, tiles give way more, so it keeps the height it was given.
 const HELD_SQUEEZE = 0.5
 
-interface Slot { id: string; w: number; h: number }
+interface Slot { id: string; w: number; h: number; fit?: boolean }
 
 // Makes a line exactly as wide as its stretch. The tile being sized keeps its width while others can give or take.
 function justify(line: Slot[], width: number, held?: string) {
@@ -68,11 +70,41 @@ function justify(line: Slot[], width: number, held?: string) {
   })
 }
 
-export function pack(items: Sized[], { columns = COLUMNS, held }: { columns?: number; held?: string } = {}): Packed {
+interface PackOptions { columns?: number; held?: string }
+
+// How far a page is from the sizes that were asked for. Extra height is empty space inside a tile,
+// so one tile stretched a lot costs more than several stretched a little.
+function strain(items: Sized[], { tiles }: Packed, held?: string) {
+  const at = new Map(tiles.map((t) => [t.id, t]))
+  return items.reduce((sum, item) => {
+    const t = at.get(item.id)!
+    const taller = t.h - Math.round(item.rows * ROW_STEP)
+    const wider = Math.abs(t.w - item.cols * COL_STEP)
+    return sum + (t.w * taller * taller + 16 * wider * wider * t.h) * (item.id === held ? 20 : 1)
+  }, 0)
+}
+
+// Lays the page out, then sees whether ending some lines level leaves less empty space inside tiles.
+export function pack(items: Sized[], options: PackOptions = {}): Packed {
+  let level = new Set<number>()
+  let best = lay(items, options, level)
+  let cost = strain(items, best, options.held)
+  for (let line = 0; cost > 0 && line < Math.min(best.lines, 16); line++) {
+    const next = new Set(level)
+    if (!next.delete(line)) next.add(line)
+    const other = lay(items, options, next)
+    const otherCost = strain(items, other, options.held)
+    if (otherCost < cost) [level, best, cost] = [next, other, otherCost]
+  }
+  return { tiles: best.tiles, height: best.height }
+}
+
+function lay(items: Sized[], { columns = COLUMNS, held }: PackOptions, level: Set<number>): Packed & { lines: number } {
   const width = columns * COL_STEP
   const least = Math.min(MIN_COLS * COL_STEP, width)
-  const waiting: Slot[] = items.map((i) => ({ id: i.id, w: clamp(Math.round(i.cols * COL_STEP), least, width), h: Math.max(1, Math.round(i.rows * ROW_STEP)) }))
+  const waiting: Slot[] = items.map((i) => ({ id: i.id, w: clamp(Math.round(i.cols * COL_STEP), least, width), h: Math.max(1, Math.round(i.rows * ROW_STEP)), fit: i.fit }))
   const placed: Placed[] = []
+  let lines = 0
   // The open bottom of the page, left to right. Every stretch is made of whole tile bottoms.
   let floor: Array<{ x: number; w: number; y: number; above: Placed[] }> = [{ x: 0, w: width, y: 0, above: [] }]
 
@@ -112,13 +144,14 @@ export function pack(items: Sized[], { columns = COLUMNS, held }: { columns?: nu
     // Beside the tile being sized, the next one takes whatever room it was given.
     else if (next && line.some((t) => t.id === held) && open.w - used >= least) line.push({ ...waiting.shift()!, w: open.w - used })
     justify(line, open.w, held)
+    const tallest = level.has(lines++) ? Math.max(...line.map((t) => t.h)) : 0
     let x = open.x
     const laid = line.map((t) => {
-      const bottom = open.y + t.h
-      const level = [...walls.map((f) => f.y), ...line.filter((o) => o !== t && (o.id === held || o.h > t.h)).map((o) => open.y + o.h)]
-        .filter((y) => y > open.y && Math.abs(y - bottom) <= SNAP)
+      const bottom = open.y + Math.max(t.h, tallest)
+      const edge = [...walls.map((f) => f.y), ...line.filter((o) => o !== t && (o.id === held || o.h > t.h)).map((o) => open.y + o.h)]
+        .filter((y) => y > open.y && Math.abs(y - bottom) <= SNAP && !(t.fit && y < bottom))
         .sort((a, b) => Math.abs(a - bottom) - Math.abs(b - bottom))[0]
-      const tile: Placed = { id: t.id, x, y: open.y, w: t.w, h: (level ?? bottom) - open.y }
+      const tile: Placed = { id: t.id, x, y: open.y, w: t.w, h: (edge ?? bottom) - open.y }
       x += t.w
       return tile
     })
@@ -128,7 +161,7 @@ export function pack(items: Sized[], { columns = COLUMNS, held }: { columns?: nu
   }
   const height = heightOf(placed)
   for (const f of floor) for (const t of f.above) t.h += height - f.y
-  return { tiles: placed, height }
+  return { tiles: placed, height, lines }
 }
 
 // The sizes as drawn, so the next change starts from what is on screen.
@@ -147,7 +180,8 @@ export function sizeTile<T extends Sized>(items: T[], id: string, size: { cols?:
   const me = packed.tiles.find((t) => t.id === id)
   if (!me) return items
   const cols = roundCols(size.cols ?? me.w / COL_STEP)
-  const rows = roundRows(size.rows ?? me.h / ROW_STEP)
+  // A tile that fits a long list can be taller than anyone may drag it.
+  const rows = size.rows === undefined ? me.h / ROW_STEP : roundRows(size.rows)
   const delta = cols - me.w / COL_STEP
   const atEdge = me.x + me.w >= COLUMNS * COL_STEP
   const next = packed.tiles.filter((t) => t.id !== id && beside(t, me) && (atEdge ? t.x + t.w === me.x : t.x === me.x + me.w))

@@ -107,7 +107,7 @@ export default function FreeGrid<T extends FreeTile>({ tiles, onChange, children
     const measure = () => {
       const next = new Map(ids.flatMap((id) => {
         const rows = contentRows(grid.querySelector<HTMLElement>(`[data-tile-id="${CSS.escape(id)}"]`))
-        return rows ? [[id, roundRows(rows)] as const] : []
+        return rows ? [[id, rows] as const] : []
       }))
       setMeasured((now) => (next.size === now.size && [...next].every(([id, rows]) => now.get(id) === rows) ? now : next))
     }
@@ -454,7 +454,7 @@ function TileFrame({ tile, index, count, at, tabletAt, half, editing, resizable,
       }}
       animate={{ scale: dragging ? 1.02 : 1 }}
       className={cn(
-        'relative min-w-0 md:min-h-0 md:pb-[var(--gap)] md:[grid-column:var(--col-md)] md:[grid-row:var(--row-md)] lg:[grid-column:var(--col)] lg:[grid-row:var(--row)]',
+        'relative min-w-0 md:min-h-0 md:[&>:first-child]:h-full md:pb-[var(--gap)] md:[grid-column:var(--col-md)] md:[grid-row:var(--row-md)] lg:[grid-column:var(--col)] lg:[grid-row:var(--row)]',
         half ? 'col-span-1' : 'col-span-2',
         !tile.fit && phoneFloor(rows),
         dragging && 'pointer-events-none [&>*]:shadow-2xl',

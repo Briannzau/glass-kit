@@ -79,3 +79,15 @@ describe('sizeTile', () => {
     }
   })
 })
+
+describe('tiles that fit their content', () => {
+  it('are never cut shorter to line up with a neighbor', () => {
+    const page = [
+      { id: 'list', cols: 7, rows: 1.5, fit: true },
+      { id: 'calendar', cols: 5, rows: 2.25, fit: true },
+      { id: 'note', cols: 7, rows: 0.875, fit: true },
+    ]
+    const { tiles } = pack(page)
+    for (const tile of page) expect(tiles.find((t) => t.id === tile.id)!.h).toBeGreaterThanOrEqual(tile.rows * ROW_STEP)
+  })
+})
